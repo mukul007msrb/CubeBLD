@@ -1,17 +1,17 @@
-import { Store } from "./storage.js?v=74";
-import { TN } from "./scramble.js?v=74";
-import { BLDFilter } from "./bld-filter.js?v=74";
-import { createLetterPairs } from "./solver-pairs.js?v=74";
-import { initStopwatch } from "./solver-stopwatch.js?v=74";
-import { createScrambleTracker } from "./solver-scramble-track.js?v=74";
-import { createGuidedPractice } from "./solver-guided.js?v=74";
-import { createSolver3D } from "./solver-3d.js?v=74";
-import { createTrainer } from "./solver-trainer.js?v=74";
+import { Store } from "./storage.js?v=75";
+import { TN } from "./scramble.js?v=75";
+import { BLDFilter } from "./bld-filter.js?v=75";
+import { createLetterPairs } from "./solver-pairs.js?v=75";
+import { initStopwatch } from "./solver-stopwatch.js?v=75";
+import { createScrambleTracker } from "./solver-scramble-track.js?v=75";
+import { createGuidedPractice } from "./solver-guided.js?v=75";
+import { createSolver3D } from "./solver-3d.js?v=75";
+import { createTrainer } from "./solver-trainer.js?v=75";
 
 export function initSolver(root = document.getElementById("appSolver") || document) {
   let SolverAPI = null;
 
-const SolverScrambleTracker = createScrambleTracker({ isGuidedActive: () => typeof GuidedPractice !== "undefined" && GuidedPractice.getState && GuidedPractice.getState().active });
+const SolverScrambleTracker = createScrambleTracker({ isGuidedActive: () => !!(globalThis.GuidedPractice && globalThis.GuidedPractice.getState && globalThis.GuidedPractice.getState().active) });
 
 
 try { if (window.top !== window.self) document.documentElement.classList.add("in-shell"); } catch { document.documentElement.classList.add("in-shell"); }
@@ -1104,7 +1104,7 @@ try { if (window.top !== window.self) document.documentElement.classList.add("in
           );
         }
         const red = (t, v) => '<div class="mt rd"><span class="tag r">' + t + "</span><code>" + v + "</code></div>";
-        const { X3, X3H, plInit } = createSolver3D({ $, esc, fmt, toks, run, inv, rotFor, ordR, pairs, nG, COL, FN, ID, S, ROT, getST: () => ST, cmb, alg, ent });
+        const { X3, X3H, plInit } = createSolver3D({ $, esc, fmt, toks, run, inv, rotFor, ordR, pairs, nG, COL, FN, ID, S, ROT, getST: () => ST, cmb, alg, ent, all, V, B, app, mv, sl });
 
         function show(R) {
           CUR = R;
@@ -1249,7 +1249,7 @@ try { if (window.top !== window.self) document.documentElement.classList.add("in
                     (R.csw ? red("Parity", "None · corners memorized with UFR and UBR swapped") : "") +
                     (ST.meth != "c" && R.flip ? red("Flipped edges", R.flip + " · " + esc(fl(2, E, ST.eb))) : "") +
                     (ST.meth != "e" && R.twist ? red("Twisted corners", R.twist + " · " + esc(fl(3, Q, ST.cb))) : "") +
-                    (typeof LetterPairs !== "undefined"
+                    (!!globalThis.LetterPairs
                       ? (() => {
                           const g = nG();
                           const cueIcon = (w, n) => {
@@ -1289,8 +1289,8 @@ try { if (window.top !== window.self) document.documentElement.classList.add("in
                             const rows = [];
                             for (let i = 0; i < rs.length; i += g) {
                               const ck = rs.slice(i, i + g).map((r) => r.t).join("");
-                              const dk = LetterPairs.dispKey ? LetterPairs.dispKey(ck) : ck;
-                              const en = LetterPairs.VALID_SET.has(ck) ? LetterPairs.getEntry(ck) : null;
+                              const dk = globalThis.LetterPairs.dispKey ? globalThis.LetterPairs.dispKey(ck) : ck;
+                              const en = globalThis.LetterPairs.VALID_SET.has(ck) ? globalThis.LetterPairs.getEntry(ck) : null;
                               const word = en && en.w ? en.w : "";
                               const note = en && en.n ? en.n : "";
                               const hasIdb = !!(en && en.img && en.img.startsWith("idb:"));
@@ -1332,15 +1332,15 @@ try { if (window.top !== window.self) document.documentElement.classList.add("in
           cubes();
           plInit(R);
           if (typeof GuidedPractice !== "undefined") GuidedPractice.bindSolution(R);
-          if (typeof LetterPairs !== "undefined") {
+          if (!!globalThis.LetterPairs) {
             document.querySelectorAll("#res .lp-tl-row").forEach((btn) => {
               btn.onclick = () => {
                 const ck = btn.dataset.mw;
-                if (ck && LetterPairs.VALID_SET.has(ck)) LetterPairs.openPair(ck, "build");
+                if (ck && globalThis.LetterPairs.VALID_SET.has(ck)) globalThis.LetterPairs.openPair(ck, "build");
               };
               const imgKey = btn.dataset.mwimg;
-              if (imgKey && LetterPairs.getImage) {
-                LetterPairs.getImage(imgKey).then((url) => {
+              if (imgKey && globalThis.LetterPairs.getImage) {
+                globalThis.LetterPairs.getImage(imgKey).then((url) => {
                   const vis = url && btn.querySelector(".lp-tl-vis");
                   if (vis) vis.innerHTML = `<img src="${esc(url)}" alt="" />`;
                 });
@@ -1531,7 +1531,7 @@ The Algorithms tab lists every pair alg in groups, and shows “All verified” 
             }
           const row = (x) => {
               const alts = (ADVX[x.a + x.c] || []).filter((v) => v.alg !== x.f);
-              const lpE = typeof LetterPairs !== "undefined" ? LetterPairs.getEntry(x.a + x.c) : null;
+              const lpE = !!globalThis.LetterPairs ? globalThis.LetterPairs.getEntry(x.a + x.c) : null;
               const cue = lpE && (lpE.emoji || lpE.w) ? `<span class="alg-cue">${lpE.emoji ? esc(lpE.emoji) + " " : ""}${esc(lpE.w || "")}</span>` : "";
               const cleanF = expandRepeats(x.f);
               const hay = (dp(x.a) + dp(x.c) + " " + dp(x.a) + " " + dp(x.c) + " " + E[x.a] + " " + E[x.c] + " " + cleanF + " " + (lpE && lpE.w ? lpE.w : "")).toLowerCase();
@@ -2317,7 +2317,7 @@ The Algorithms tab lists every pair alg in groups, and shows “All verified” 
               if ($("#guidePairs")) $("#guidePairs").hidden = GUIDE != "pairs";
               if (GUIDE == "alg") rf();
               if (GUIDE == "train" && typeof Trainer !== "undefined") Trainer.render();
-              if (GUIDE == "pairs" && typeof LetterPairs !== "undefined") LetterPairs.render();
+              if (GUIDE == "pairs" && !!globalThis.LetterPairs) globalThis.LetterPairs.render();
             }),
         );
         function showCopy(t) {
@@ -2567,7 +2567,7 @@ The Algorithms tab lists every pair alg in groups, and shows “All verified” 
           { passive: true },
         );
 
-        const Trainer = createTrainer({ $, esc, getST: () => ST, getCUR: () => CUR, ADVO, COL, E, Q, ID, S, OPF, OPN, OPP, advAlg, alg, algH, at, dp, ent, expandRepeats, go, goV, inv, len, memo, olab, opK, opp, ozA, pairs, perm, rotFor, run, show, verify });
+        const Trainer = createTrainer({ $, esc, getST: () => ST, getCUR: () => CUR, ADVO, COL, E, Q, ID, S, OPF, OPN, OPP, advAlg, alg, algH, at, dp, ent, expandRepeats, go, goV, inv, len, memo, olab, opK, opp, ozA, pairs, perm, rotFor, rows, run, show, verify });
 
         /* ===== All memos tab (added). Reuses the solver's own trace, algorithms and verifier. ===== */
         const CAP = 20000;

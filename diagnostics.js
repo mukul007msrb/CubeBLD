@@ -1,8 +1,8 @@
 /* Built-in Runtime Error Trap & Live 11-Point In-App Self-Check Diagnostics */
-import { Store } from "./storage.js?v=74";
-import { BLDFilter } from "./bld-filter.js?v=74";
+import { Store } from "./storage.js?v=75";
+import { BLDFilter } from "./bld-filter.js?v=75";
 
-const APP_VER = "cubebld-esm-v74";
+const APP_VER = "cubebld-esm-v75";
 const runtimeErrors = [];
 let trapInstalled = false;
 let lastReportText = "";
@@ -148,15 +148,18 @@ export function runSelfCheck() {
   const cubeRendered = !!(n2El && (n2El.innerHTML.length > 0 || (n2El.children && n2El.children.length > 0))) || !!(cuEl && (cuEl.innerHTML.length > 0 || (cuEl.children && cuEl.children.length > 0)));
   const lpOk = !!(globalThis.LetterPairs && globalThis.LetterPairs.VALID_SET && globalThis.LetterPairs.VALID_SET.size >= 500);
   const trOk = !!globalThis.Trainer;
-  const solverRendered = !!(scEl && scEl.value.trim() && scM && scM.textContent.trim() && cvOn && cubeRendered && lpOk && trOk);
+  const errEl = document.getElementById("err");
+  const solverErr = errEl && !errEl.hidden && errEl.textContent.trim() ? errEl.textContent.trim() : "";
+  const solverRendered = !solverErr && !!(scEl && scEl.value.trim() && scM && scM.textContent.trim() && cvOn && cubeRendered && lpOk && trOk);
   const solverMissing = [];
+  if (solverErr) solverMissing.push("error: " + solverErr);
   if (!scEl || !scEl.value.trim()) solverMissing.push("scramble");
   if (!scM || !scM.textContent.trim()) solverMissing.push("method badge");
   if (!cvOn) solverMissing.push("cube view pill");
   if (!cubeRendered) solverMissing.push("3D/2D cube");
   if (!lpOk) solverMissing.push("LetterPairs");
   if (!trOk) solverMissing.push("Trainer");
-  add("Solver UI & Dictionary", solverRendered, solverRendered ? `${scM.textContent.trim()} · ${cvOn.textContent.trim()} · ${globalThis.LetterPairs.VALID_SET.size} pairs` : `Not rendered: ${solverMissing.join(", ")}`);
+  add("Solver UI & Dictionary", solverRendered, solverRendered ? `${scM.textContent.trim()} · ${cvOn.textContent.trim()} · ${globalThis.LetterPairs.VALID_SET.size} pairs` : `Issue: ${solverMissing.join(", ")}`);
 
   // 6. Cube Engine & Inverse Round-Trip
   let engOk = false, engMsg = "";

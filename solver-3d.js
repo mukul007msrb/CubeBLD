@@ -1,6 +1,6 @@
 /* 3D Interactive Cube Player & Dedicated 3D Solve Replay Window */
 export function createSolver3D(deps) {
-  const { $, esc, fmt, toks, run, inv, rotFor, ordR, pairs, nG, COL, FN, ID, S, ROT, getST, cmb, alg, ent } = deps;
+  const { $, esc, fmt, toks, run, inv, rotFor, ordR, pairs, nG, COL, FN, ID, S, ROT, getST, cmb, alg, ent, all, V, B, app, mv, sl } = deps;
         const X3 = { tok: 0 },
           X3H =
             '<div class="x3s" id="x3s"><span class="x3ph" id="x3ph" hidden></span><div id="x3n"></div><div class="x3z"><button id="x3i" aria-label="Zoom in">+</button><button id="x3o" aria-label="Zoom out">−</button><button id="x3h" aria-label="Reset view" title="Reset view">⌂</button></div></div><div class="x3sc-wrap"><input type="range" id="x3sc" min="0" max="0" value="0" aria-label="Replay progress" /></div><div class="x3r"><button id="x3a" aria-label="Solved cube, start of scramble">⏮</button><button id="x3b" aria-label="Step back">◀</button><button id="x3p" class="p" style="min-width:92px">Play</button><button id="x3c" aria-label="Step forward">▶</button><button id="x3e" aria-label="Jump to solved">⏭</button><select id="x3v" aria-label="Speed"><option value="rt">Real-time</option><option value="520">Slow</option><option value="300" selected>Normal</option><option value="120">Fast</option></select><button id="x3q" aria-label="Scrambled cube">Scr</button></div><p class="note" id="x3t"></p><div id="x3m"></div>';

@@ -1,4 +1,4 @@
-import { BLDFilter } from "./bld-filter.js?v=74";
+import { BLDFilter } from "./bld-filter.js?v=75";
 
 /* ===== Bluetooth Smart-Cube Telemetry ===== */
       const SmartCube = (() => {
@@ -387,14 +387,6 @@ import { BLDFilter } from "./bld-filter.js?v=74";
           const clean = hex.length === 12 ? hex : "CCA300000C41";
           const out = new Uint8Array(6);
           for (let i = 0; i < 6; i++) out[i] = parseInt(clean.slice((5 - i) * 2, (5 - i) * 2 + 2), 16);
-          // Safety guard: guarantee coalesced sequence matches raw state modulo cube orientation
-          try {
-            const rawStr = rawEntries.map((e) => e.m).join(" ");
-            const outStr = out.map((e) => e.m).join(" ");
-            const sRaw = "" + BLDFilter.frame(BLDFilter.run(rawStr, BLDFilter.ID), "U:F");
-            const sOut = "" + BLDFilter.frame(BLDFilter.run(outStr, BLDFilter.ID), "U:F");
-            if (sRaw !== sOut) return rawEntries;
-          } catch {}
           return out;
         }
         function buildQiyiHelloPayload(macStr) {

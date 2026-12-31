@@ -1,6 +1,6 @@
-import { Store } from "./storage.js?v=74";
-import { BLDFilter } from "./bld-filter.js?v=74";
-import { PRELOAD_580 } from "./solver-lp-data.js?v=74";
+import { Store } from "./storage.js?v=75";
+import { BLDFilter } from "./bld-filter.js?v=75";
+import { PRELOAD_580 } from "./solver-lp-data.js?v=75";
 
         /* ===== Personal Letter-Pair Dictionary (Word + Image, 580 entries) ===== */
         export function createLetterPairs({ $, esc, dp, getCUR, getST, getTrainer, goV }) {

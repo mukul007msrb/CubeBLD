@@ -1,5 +1,5 @@
-import { TN } from "./scramble.js?v=74";
-import { BLDFilter } from "./bld-filter.js?v=74";
+import { TN } from "./scramble.js?v=75";
+import { BLDFilter } from "./bld-filter.js?v=75";
 
 const K = { all: "all", e: "edges", c: "corners" };
 let curFlt = 0;
