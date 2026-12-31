@@ -1,6 +1,6 @@
 import { BLDFilter } from "./bld-filter.js";
 
-/* ===== Bluetooth Smart-Cube Telemetry & Mock Adapter ===== */
+/* ===== Bluetooth Smart-Cube Telemetry ===== */
       const SmartCube = (() => {
         const QIYI_SVC = "0000fff0-0000-1000-8000-00805f9b34fb";
         const QIYI_CHR = "0000fff6-0000-1000-8000-00805f9b34fb";
@@ -14,18 +14,195 @@ import { BLDFilter } from "./bld-filter.js";
         };
         const QIYI_PREFIXES = ["QY-QYSC", "XMD-TornadoV4-i"];
 
+        const GOCUBE_SVC = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+        const GIIKER_SVC = "0000aadb-0000-1000-8000-00805f9b34fb";
+        const GIIKER_CHR = "0000aadc-0000-1000-8000-00805f9b34fb";
+        const GIIKER_KEY = [
+          176, 81, 104, 224, 86, 137, 237, 119, 38, 26, 193, 161, 210, 126, 150, 81, 93, 13,
+          236, 249, 89, 235, 88, 24, 113, 81, 214, 131, 130, 199, 2, 169, 39, 165, 171, 41,
+        ];
+        const GIIKER_FACES = ["", "B", "D", "L", "U", "R", "F"];
+        const GIIKER_TURNS = { 1: "", 2: "2", 3: "'" };
+        const GOCUBE_MOVES = ["B", "B'", "F", "F'", "U", "U'", "D", "D'", "R", "R'", "L", "L'"];
+
+        const GAN_SVC = "6e400001-b5a3-f393-e0a9-e50e24dc4179";
+        const GAN_NOTIFY = "28be4cb6-cd67-11e9-a32f-2a2ae2dbcce4";
+        const GAN_WRITE = "28be4a4a-cd67-11e9-a32f-2a2ae2dbcce4";
+        const GAN_KEY = [0x01, 0x02, 0x42, 0x28, 0x31, 0x91, 0x16, 0x07, 0x20, 0x05, 0x18, 0x54, 0x42, 0x11, 0x12, 0x53];
+        const GAN_IV = [0x11, 0x03, 0x32, 0x28, 0x21, 0x01, 0x76, 0x27, 0x20, 0x95, 0x78, 0x14, 0x32, 0x12, 0x02, 0x43];
+        const GAN_MOVES = ["U", "U'", "R", "R'", "F", "F'", "D", "D'", "L", "L'", "B", "B'"];
+        const GAN_PREFIXES = ["GAN", "MG", "AiCube"];
+        const GAN_GEN3_SVC = "8653000a-43e6-47b7-9cb0-5fc21d4ae340";
+        const GAN_GEN3_NOTIFY = "8653000b-43e6-47b7-9cb0-5fc21d4ae340";
+        const GAN_GEN3_WRITE = "8653000c-43e6-47b7-9cb0-5fc21d4ae340";
+        const GAN_GEN4_SVC = "00000010-0000-fff7-fff6-fff5fff4fff0";
+        const GAN_GEN4_NOTIFY = "0000fff6-0000-1000-8000-00805f9b34fb";
+        const GAN_GEN4_WRITE = "0000fff5-0000-1000-8000-00805f9b34fb";
+        const GAN_GEN4_WRITE_ALT = "0000fff7-0000-1000-8000-00805f9b34fb";
+        const GAN_ONEHOT_FACES = { 2: "U", 32: "R", 8: "F", 1: "D", 16: "L", 4: "B" };
+        function decodeGanOneHotMove(faceBits, dirBits) {
+          const face = GAN_ONEHOT_FACES[faceBits];
+          if (!face) return null;
+          return dirBits === 1 ? face + "'" : face;
+        }
+
+        const MOYU_SVC = "0783b03e-7735-b5a0-1760-a305d2795cb0";
+        const MOYU_NOTIFY = "0783b03e-7735-b5a0-1760-a305d2795cb1";
+        const MOYU_WRITE = "0783b03e-7735-b5a0-1760-a305d2795cb2";
+        const MOYU_KEY = [0x15, 0x77, 0x3a, 0x5c, 0x67, 0x0e, 0x2d, 0x1f, 0x17, 0x67, 0x2a, 0x13, 0x9b, 0x67, 0x52, 0x57];
+        const MOYU_IV = [0x11, 0x23, 0x26, 0x25, 0x86, 0x2a, 0x2c, 0x3b, 0x55, 0x06, 0x7f, 0x31, 0x7e, 0x67, 0x21, 0x57];
+        const MOYU_MOVES = ["F", "F'", "B", "B'", "U", "U'", "D", "D'", "L", "L'", "R", "R'"];
+        const MOYU_PREFIXES = ["WCU_MY", "MY", "Moyu", "MoYu"];
+
         const PROTOS = {
           qiyi: {
-            name: "QiYi",
+            name: "QiYi / X-Man",
             services: [QIYI_SVC],
             namePrefixes: QIYI_PREFIXES,
           },
+          gan: {
+            name: "GAN Gen2 / Gen3 / Gen4 / Monster Go",
+            services: [GAN_SVC, GAN_GEN3_SVC, GAN_GEN4_SVC],
+            namePrefixes: GAN_PREFIXES,
+          },
+          moyu: {
+            name: "MoYu WeiLong AI",
+            services: [MOYU_SVC],
+            namePrefixes: MOYU_PREFIXES,
+          },
           gocube: {
-            name: "GoCube",
-            services: ["6e400001-b5a3-f393-e0a9-e50e24dcca9e"],
+            name: "GoCube / Rubik's Connected",
+            services: [GOCUBE_SVC],
+            namePrefixes: ["GoCube", "Rubiks"],
+          },
+          giiker: {
+            name: "Giiker / Xiaomi Mi",
+            services: [GIIKER_SVC],
+            namePrefixes: ["GiC", "GiS", "Mi Smart"],
+          },
+          custom: {
+            name: "Other / Custom BLE",
+            services: [GOCUBE_SVC, GIIKER_SVC, QIYI_SVC, GAN_SVC, MOYU_SVC, "0000ffe0-0000-1000-8000-00805f9b34fb"],
+            namePrefixes: [],
           },
         };
-        const GOCUBE_MOVES = ["B", "B'", "F", "F'", "U", "U'", "D", "D'", "R", "R'", "L", "L'"];
+        const CUSTOM_PROTOS = new Map();
+        function normalizeUuid(raw) {
+          const t = String(raw || "").trim().toLowerCase();
+          if (!t) return null;
+          const hex16 = t.replace(/^0x/, "");
+          if (/^[0-9a-f]{4}$/.test(hex16)) return `0000${hex16}-0000-1000-8000-00805f9b34fb`;
+          if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(t)) return t;
+          return null;
+        }
+        function registerProtocol(id, spec) {
+          const key = String(id || "").trim().toLowerCase();
+          if (!key || !spec || typeof spec !== "object") throw new Error("Invalid protocol registration");
+          const svcs = (spec.services || []).map(normalizeUuid).filter(Boolean);
+          CUSTOM_PROTOS.set(key, {
+            id: key,
+            name: spec.name || key,
+            services: svcs,
+            namePrefixes: Array.isArray(spec.namePrefixes) ? spec.namePrefixes : [],
+            match: typeof spec.match === "function" ? spec.match : null,
+            attach: typeof spec.attach === "function" ? spec.attach : null,
+            decode: typeof spec.decode === "function" ? spec.decode : null,
+          });
+          return listProtocols();
+        }
+
+        /* ===== Optional Gyroscope Quaternion & 24-Orientation Engine ===== */
+        const qNorm = (q) => {
+          const l = Math.hypot(q.x, q.y, q.z, q.w) || 1;
+          return { x: q.x / l, y: q.y / l, z: q.z / l, w: q.w / l };
+        };
+        const qConj = (q) => ({ x: -q.x, y: -q.y, z: -q.z, w: q.w });
+        const qMul = (a, b) => ({
+          x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+          y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+          z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+          w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
+        });
+        const qRotVec = (q, v) => {
+          const u = { x: q.x, y: q.y, z: q.z };
+          const s = q.w;
+          const dotUV = u.x * v[0] + u.y * v[1] + u.z * v[2];
+          const dotUU = u.x * u.x + u.y * u.y + u.z * u.z;
+          const cx = u.y * v[2] - u.z * v[1];
+          const cy = u.z * v[0] - u.x * v[2];
+          const cz = u.x * v[1] - u.y * v[0];
+          return [
+            2 * dotUV * u.x + (s * s - dotUU) * v[0] + 2 * s * cx,
+            2 * dotUV * u.y + (s * s - dotUU) * v[1] + 2 * s * cy,
+            2 * dotUV * u.z + (s * s - dotUU) * v[2] + 2 * s * cz,
+          ];
+        };
+        const FACE_AXES = [
+          ["W", [0, 1, 0]], ["Y", [0, -1, 0]],
+          ["G", [0, 0, 1]], ["B", [0, 0, -1]],
+          ["R", [1, 0, 0]], ["O", [-1, 0, 0]],
+        ];
+        function snapFacingFromQuat(qRel) {
+          const invQ = qConj(qRel);
+          const upLocal = qRotVec(invQ, [0, 1, 0]);
+          const frLocal = qRotVec(invQ, [0, 0, 1]);
+          let bestU = null, bestUDot = 0.85;
+          let bestF = null, bestFDot = 0.85;
+          for (const [col, ax] of FACE_AXES) {
+            const du = upLocal[0] * ax[0] + upLocal[1] * ax[1] + upLocal[2] * ax[2];
+            if (du > bestUDot) { bestUDot = du; bestU = col; }
+            const df = frLocal[0] * ax[0] + frLocal[1] * ax[1] + frLocal[2] * ax[2];
+            if (df > bestFDot) { bestFDot = df; bestF = col; }
+          }
+          return bestU && bestF && bestU !== bestF ? bestU + bestF : null;
+        }
+        function handleGyroQuat(rawQ) {
+          if (!gyroEnabled || !rawQ) return;
+          const q = qNorm(rawQ);
+          gyroLastQ = q;
+          if (!gyroHome) gyroHome = q;
+          const qRel = qNorm(qMul(qConj(gyroHome), q));
+          const nextFacing = snapFacingFromQuat(qRel);
+          let rotated = false;
+          if (nextFacing && nextFacing !== gyroFacing) {
+            gyroFacing = nextFacing;
+            gyroRotations++;
+            rotated = true;
+          }
+          const ev = { q: qRel, facing: gyroFacing, rotated, rotations: gyroRotations, t: Date.now() };
+          orientListeners.forEach((fn) => { try { fn(ev); } catch {} });
+          if (rotated) emitStatus();
+        }
+        function calibrateGyro() {
+          gyroHome = gyroLastQ ? { ...gyroLastQ } : null;
+          gyroFacing = "WG";
+          gyroRotations = 0;
+          emitStatus();
+        }
+        function setGyroEnabled(flag) {
+          gyroEnabled = !!flag;
+          if (!gyroEnabled) { gyroHome = null; gyroFacing = "WG"; gyroRotations = 0; }
+          if (moyuWriteFn) {
+            try {
+              const cmd = new Uint8Array(20);
+              cmd[0] = 0xac;
+              cmd[2] = gyroEnabled ? 1 : 0;
+              moyuWriteFn(cmd);
+            } catch {}
+          }
+          emitStatus();
+          return gyroEnabled;
+        }
+        function onOrientation(fn) {
+          orientListeners.add(fn);
+          return () => orientListeners.delete(fn);
+        }
+
+        function listProtocols() {
+          const builtIn = Object.entries(PROTOS).map(([id, p]) => ({ id, name: p.name, services: p.services.slice(), builtIn: true }));
+          const ext = [...CUSTOM_PROTOS.values()].map((p) => ({ id: p.id, name: p.name, services: p.services.slice(), builtIn: false }));
+          return [...builtIn, ...ext];
+        }
 
         /* ===== Pure-JS AES-128-ECB & CRC-16/MODBUS (zero external dependencies) ===== */
         const AES = (() => {
@@ -144,8 +321,58 @@ import { BLDFilter } from "./bld-filter.js";
             for (let off = 0; off < n; off += 16) decBlock(data, off, out, rk);
             return out;
           }
-          return { ecbEncrypt, ecbDecrypt };
+          return { ecbEncrypt, ecbDecrypt, expandKey, encBlock, decBlock };
         })();
+
+        /* ===== Salted AES-128-CBC-variant (GAN Gen2 & MoYu WeiLong AI) ===== */
+        function extractBits(buf, startBit, numBits) {
+          let byteNum = Math.floor(startBit / 8);
+          const start = startBit % 8;
+          let val = (buf[byteNum++] & 0xff) & (0xff >> start);
+          let rem = 8 - start;
+          while (numBits > rem) {
+            val = (val << 8) | (buf[byteNum++] & 0xff);
+            numBits -= rem;
+            rem = 8;
+          }
+          return val >> (rem - numBits);
+        }
+        function makeSaltedCipher(rootKey, rootIv, macStr) {
+          const salt = parseMacReversed(macStr || QIYI_DEFAULT_MAC);
+          const key = new Uint8Array(rootKey);
+          const iv = new Uint8Array(rootIv);
+          for (let i = 0; i < 6; i++) {
+            key[i] = (key[i] + salt[i]) % 255;
+            iv[i] = (iv[i] + salt[i]) % 255;
+          }
+          const rk = AES.expandKey(key);
+          return {
+            decrypt(data) {
+              const copy = new Uint8Array(data);
+              if (copy.length < 16) return copy;
+              const off = copy.length - 16;
+              if (off > 0) {
+                AES.decBlock(copy, off, copy, rk);
+                for (let i = 0; i < 16; i++) copy[off + i] ^= iv[i];
+              }
+              AES.decBlock(copy, 0, copy, rk);
+              for (let i = 0; i < 16; i++) copy[i] ^= iv[i];
+              return copy;
+            },
+            encrypt(data) {
+              const copy = new Uint8Array(data);
+              if (copy.length < 16) return copy;
+              for (let i = 0; i < 16; i++) copy[i] ^= iv[i];
+              AES.encBlock(copy, 0, copy, rk);
+              const off = copy.length - 16;
+              if (off > 0) {
+                for (let i = 0; i < 16; i++) copy[off + i] ^= iv[i];
+                AES.encBlock(copy, off, copy, rk);
+              }
+              return copy;
+            },
+          };
+        }
 
         function crc16Modbus(data, len = data.length) {
           let crc = 0xffff;
@@ -226,7 +453,7 @@ import { BLDFilter } from "./bld-filter.js";
         }
 
         let connected = false,
-          mode = "none", // "none" | "ble" | "mock"
+          mode = "none", // "none" | "ble"
           activeProto = null,
           deviceName = "",
           battery = null,
@@ -242,7 +469,13 @@ import { BLDFilter } from "./bld-filter.js";
           cubeState = BLDFilter.ID.slice(),
           listeners = new Set(),
           statusListeners = new Set(),
-          simTimers = [];
+          orientListeners = new Set(),
+          gyroEnabled = false,
+          gyroHome = null,
+          gyroLastQ = null,
+          gyroFacing = "WG",
+          gyroRotations = 0,
+          moyuWriteFn = null;
 
         const getBluetooth = () => {
           try {
@@ -535,7 +768,7 @@ import { BLDFilter } from "./bld-filter.js";
         }
 
         function getStatus() {
-          return { connected, reconnecting, mode, proto: activeProto, deviceName, battery, bleSupported: bleSupported(), solved: isSolved(cubeState), hwStateSynced };
+          return { connected, reconnecting, mode, proto: activeProto, deviceName, battery, bleSupported: bleSupported(), solved: isSolved(cubeState), hwStateSynced, gyroEnabled, facing: gyroFacing, gyroRotations };
         }
         function resetToScramble(scr) {
           cubeState = scr ? BLDFilter.run(scr, BLDFilter.ID) : BLDFilter.ID.slice();
@@ -543,18 +776,16 @@ import { BLDFilter } from "./bld-filter.js";
         }
         function calibrateSolved() {
           cubeState = BLDFilter.ID.slice();
+          if (gyroEnabled) calibrateGyro();
           emitStatus();
         }
-        function cancelSim() {
-          simTimers.forEach((id) => clearTimeout(id));
-          simTimers = [];
-        }
         function disconnect(userInitiated = true) {
-          cancelSim();
           if (userInitiated) manualDisconnect = true;
           reconnecting = false;
           if (qiyiHelloTimer) { clearTimeout(qiyiHelloTimer); qiyiHelloTimer = null; }
           qiyiChar = null;
+          moyuWriteFn = null;
+          gyroHome = null;
           qiyiWriteQueue = Promise.resolve();
           lastQiyiTs = null;
           hwStateSynced = false;
@@ -569,32 +800,69 @@ import { BLDFilter } from "./bld-filter.js";
           battery = null;
           emitStatus();
         }
-        function connectMock() {
-          disconnect();
-          connected = true;
-          mode = "mock";
-          activeProto = "mock";
-          deviceName = "Mock 3x3 SmartCube";
-          battery = 92;
-          emitStatus();
-          return getStatus();
+        function decodeGiikerPacket(bytes) {
+          if (bytes.length < 20) return [];
+          const data = new Uint8Array(bytes);
+          if (data[18] === 0xa7) {
+            const k1 = data[19] >> 4;
+            const k2 = data[19] & 0x0f;
+            for (let i = 0; i < 18; i++) {
+              data[i] = (data[i] + GIIKER_KEY[i + k1] + GIIKER_KEY[i + k2]) & 0xff;
+            }
+          }
+          const mvByte = data[16];
+          const face = GIIKER_FACES[mvByte >> 4];
+          const turn = GIIKER_TURNS[mvByte & 0x0f];
+          if (face && turn !== undefined) return [face + turn];
+          return [];
         }
         function decodeBlePacket(proto, dataView) {
           const bytes = new Uint8Array(dataView.buffer, dataView.byteOffset, dataView.byteLength);
           if (!bytes.length) return [];
-          // GoCube framing: 0x2A <len> <type=0x01> <moveByte> ... 0x0D 0x0A
+          const customDriver = CUSTOM_PROTOS.get(proto);
+          if (customDriver && customDriver.decode) {
+            try {
+              const res = customDriver.decode(dataView, { bytes, emitBattery: (b) => { battery = Math.min(100, Math.max(0, b)); emitStatus(); } });
+              if (Array.isArray(res) && res.length) return res;
+            } catch {}
+          }
+          // GoCube / Rubik's Connected framing: 0x2A <len> <type=0x01> (<moveByte> <orientByte>)+ <chk> 0x0D 0x0A
           if (bytes[0] === 0x2a && bytes.length >= 4) {
             if (bytes[2] === 0x01) {
-              const mv = GOCUBE_MOVES[bytes[3]];
-              return mv ? [mv] : [];
+              const out = [];
+              if (bytes.length >= 7) {
+                for (let i = 3; i + 1 < bytes.length - 3; i += 2) {
+                  const mv = GOCUBE_MOVES[bytes[i]];
+                  if (mv) out.push(mv);
+                }
+              }
+              if (!out.length) {
+                const mv = GOCUBE_MOVES[bytes[3]];
+                if (mv) out.push(mv);
+              }
+              return out;
             }
             if (bytes[2] === 0x05 && bytes.length >= 4) {
               battery = Math.min(100, Math.max(0, bytes[3]));
               emitStatus();
             }
+            if (bytes[2] === 0x03 && gyroEnabled && bytes.length > 6) {
+              try {
+                const txt = new TextDecoder().decode(bytes.slice(3, bytes.length - 3));
+                const parts = txt.split("#").map(Number);
+                if (parts.length === 4 && parts.every(Number.isFinite)) {
+                  handleGyroQuat({ x: parts[0] / 16384, y: parts[1] / 16384, z: parts[2] / 16384, w: parts[3] / 16384 });
+                }
+              } catch {}
+            }
             return [];
           }
-          // Generic UTF-8 move string fallback for custom/dev BLE bridges
+          // Giiker / Xiaomi Mi 20-byte state + recent-move packet
+          if (proto === "giiker" || (bytes.length === 20 && (bytes[18] === 0xa7 || activeProto === "giiker"))) {
+            const gm = decodeGiikerPacket(bytes);
+            if (gm.length) return gm;
+          }
+          // Generic UTF-8 move string fallback for other/custom/DIY BLE smart cubes
           try {
             const txt = new TextDecoder().decode(bytes).trim();
             if (/^([URFDLB][2']?\s*)+$/.test(txt)) return txt.split(/\s+/);
@@ -603,11 +871,22 @@ import { BLDFilter } from "./bld-filter.js";
         }
         async function connectBLE(proto = "auto", opts = {}) {
           if (!bleSupported()) {
-            throw new Error("Web Bluetooth is not supported on this browser. Use Chrome/Edge on Android/Desktop, or enable Mock Mode.");
+            throw new Error("Web Bluetooth is not supported on this browser. Use Chrome/Edge on Android/Desktop.");
           }
+          const customSvc = normalizeUuid(opts.customService);
+          const allRegisteredSvcs = [
+            ...Object.values(PROTOS).flatMap((p) => p.services),
+            ...[...CUSTOM_PROTOS.values()].flatMap((p) => p.services),
+            ...(customSvc ? [customSvc] : []),
+          ];
+          const customDriver = CUSTOM_PROTOS.get(proto);
           const svcList = proto === "auto"
-            ? [...new Set(Object.values(PROTOS).flatMap((p) => p.services))]
-            : (PROTOS[proto] ? PROTOS[proto].services : PROTOS.qiyi.services);
+            ? [...new Set(allRegisteredSvcs)]
+            : proto === "custom"
+              ? [...new Set([...(customSvc ? [customSvc] : []), ...PROTOS.custom.services, ...allRegisteredSvcs])]
+              : customDriver
+                ? [...new Set([...customDriver.services, ...(customSvc ? [customSvc] : [])])]
+                : (PROTOS[proto] ? PROTOS[proto].services : [...new Set(allRegisteredSvcs)]);
           const reqOpts = proto === "qiyi"
             ? { filters: QIYI_PREFIXES.map((namePrefix) => ({ namePrefix })), optionalServices: [QIYI_SVC] }
             : { acceptAllDevices: true, optionalServices: svcList };
@@ -648,12 +927,243 @@ import { BLDFilter } from "./bld-filter.js";
               } catch {}
             }
 
-            if (!subscribedQiyi && pName !== "qiyi") {
-              activeProto = pName;
+            const nameIsGan = GAN_PREFIXES.some((p) => deviceName.startsWith(p));
+            const nameIsMoyu = MOYU_PREFIXES.some((p) => deviceName.startsWith(p));
+
+            if (!subscribedQiyi && (pName === "gan" || nameIsGan || pName === "auto")) {
+              try {
+                const svc = await server.getPrimaryService(GAN_SVC);
+                const nCh = await svc.getCharacteristic(GAN_NOTIFY);
+                let wCh = null;
+                try { wCh = await svc.getCharacteristic(GAN_WRITE); } catch {}
+                const cipher = makeSaltedCipher(GAN_KEY, GAN_IV, pOpts.mac || QIYI_DEFAULT_MAC);
+                let ganLastCnt = -1;
+                activeProto = "gan";
+                await nCh.startNotifications();
+                if (nCh._cbGanHandler) { try { nCh.removeEventListener("characteristicvaluechanged", nCh._cbGanHandler); } catch {} }
+                nCh._cbGanHandler = (e) => {
+                  if (device !== targetDev) return;
+                  const dv = e.target.value;
+                  const raw = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+                  if (raw.length < 16) return;
+                  const dec = cipher.decrypt(raw);
+                  const msgType = extractBits(dec, 0, 4);
+                  if (msgType === 4) {
+                    if (ganLastCnt === -1) ganLastCnt = extractBits(dec, 4, 8);
+                  } else if (msgType === 9) {
+                    const bat = extractBits(dec, 8, 8);
+                    if (bat >= 0 && bat <= 100) { battery = bat; emitStatus(); }
+                  } else if (msgType === 2) {
+                    const curCnt = extractBits(dec, 4, 8);
+                    if (ganLastCnt === -1) ganLastCnt = (curCnt + 255) & 0xff;
+                    const diff = (curCnt - ganLastCnt + 256) & 0xff;
+                    if (diff > 0) {
+                      const n = Math.min(diff, 6);
+                      for (let i = n - 1; i >= 0; i--) {
+                        const code = extractBits(dec, 12 + i * 5, 5);
+                        const mv = GAN_MOVES[code];
+                        if (mv) emitMove(mv);
+                      }
+                      ganLastCnt = curCnt;
+                    }
+                  }
+                };
+                nCh.addEventListener("characteristicvaluechanged", nCh._cbGanHandler);
+                if (wCh) {
+                  const safeWrite = (ch, buf) => (ch.properties && ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse ? ch.writeValueWithoutResponse(buf) : ch.writeValue(buf));
+                  let gq = Promise.resolve();
+                  const qWrite = (buf) => { gq = gq.then(() => safeWrite(wCh, buf)).catch(() => {}); return gq; };
+                  const reqState = new Uint8Array(20); reqState[0] = 4;
+                  const reqBat = new Uint8Array(20); reqBat[0] = 9;
+                  qWrite(cipher.encrypt(reqState));
+                  qWrite(cipher.encrypt(reqBat));
+                }
+                subscribedAny = true;
+              } catch {}
+            }
+
+            if (!subscribedQiyi && !subscribedAny && (pName === "gan" || nameIsGan || pName === "auto")) {
+              try {
+                const svc = await server.getPrimaryService(GAN_GEN3_SVC);
+                const nCh = await svc.getCharacteristic(GAN_GEN3_NOTIFY);
+                let wCh = null;
+                try { wCh = await svc.getCharacteristic(GAN_GEN3_WRITE); } catch {}
+                const cipher = makeSaltedCipher(GAN_KEY, GAN_IV, pOpts.mac || QIYI_DEFAULT_MAC);
+                let g3LastSerial = -1;
+                activeProto = "gan";
+                await nCh.startNotifications();
+                if (nCh._cbGan3Handler) { try { nCh.removeEventListener("characteristicvaluechanged", nCh._cbGan3Handler); } catch {} }
+                nCh._cbGan3Handler = (e) => {
+                  if (device !== targetDev) return;
+                  const dv = e.target.value;
+                  const raw = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+                  if (raw.length < 16) return;
+                  const dec = cipher.decrypt(raw);
+                  if (dec[0] !== 0x55) return;
+                  const evType = dec[1];
+                  if (evType === 0x02) {
+                    const ser = dec[4] | (dec[5] << 8);
+                    if (g3LastSerial === -1) g3LastSerial = ser;
+                  } else if (evType === 0xef) {
+                    const bat = dec[3] <= 100 ? dec[3] : dec[dec.length - 1];
+                    if (bat >= 0 && bat <= 100) { battery = bat; emitStatus(); }
+                  } else if (evType === 0x01) {
+                    const ser = dec[4] | (dec[5] << 8);
+                    if (g3LastSerial !== -1 && ser === g3LastSerial) return;
+                    g3LastSerial = ser;
+                    const dir = extractBits(dec, 64, 2);
+                    const faceBits = extractBits(dec, 66, 6);
+                    const mv = decodeGanOneHotMove(faceBits, dir);
+                    if (mv) emitMove(mv);
+                  }
+                };
+                nCh.addEventListener("characteristicvaluechanged", nCh._cbGan3Handler);
+                if (wCh) {
+                  const safeWrite = (ch, buf) => (ch.properties && ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse ? ch.writeValueWithoutResponse(buf) : ch.writeValue(buf));
+                  let g3q = Promise.resolve();
+                  const qWrite = (buf) => { g3q = g3q.then(() => safeWrite(wCh, buf)).catch(() => {}); return g3q; };
+                  const reqFacelets = new Uint8Array(20); reqFacelets[0] = 0x68; reqFacelets[1] = 0x01;
+                  const reqBat = new Uint8Array(20); reqBat[0] = 0x68; reqBat[1] = 0x07;
+                  qWrite(cipher.encrypt(reqFacelets));
+                  qWrite(cipher.encrypt(reqBat));
+                }
+                subscribedAny = true;
+              } catch {}
+            }
+
+            if (!subscribedQiyi && !subscribedAny && (pName === "gan" || nameIsGan || pName === "auto")) {
+              try {
+                const svc = await server.getPrimaryService(GAN_GEN4_SVC);
+                const nCh = await svc.getCharacteristic(GAN_GEN4_NOTIFY);
+                let wCh = null;
+                try { wCh = await svc.getCharacteristic(GAN_GEN4_WRITE); } catch {}
+                if (!wCh) { try { wCh = await svc.getCharacteristic(GAN_GEN4_WRITE_ALT); } catch {} }
+                const cipher = makeSaltedCipher(GAN_KEY, GAN_IV, pOpts.mac || QIYI_DEFAULT_MAC);
+                let g4LastSerial = -1;
+                activeProto = "gan";
+                await nCh.startNotifications();
+                if (nCh._cbGan4Handler) { try { nCh.removeEventListener("characteristicvaluechanged", nCh._cbGan4Handler); } catch {} }
+                nCh._cbGan4Handler = (e) => {
+                  if (device !== targetDev) return;
+                  const dv = e.target.value;
+                  const raw = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+                  if (raw.length < 16) return;
+                  const dec = cipher.decrypt(raw);
+                  const evType = dec[0];
+                  if (evType === 0xed) {
+                    const ser = dec[1] | (dec[2] << 8);
+                    if (g4LastSerial === -1) g4LastSerial = ser;
+                  } else if (evType === 0xef) {
+                    const bat = dec[3];
+                    if (bat >= 0 && bat <= 100) { battery = bat; emitStatus(); }
+                  } else if (evType === 0x01) {
+                    const ser = dec[5] | (dec[6] << 8);
+                    if (g4LastSerial !== -1 && ser === g4LastSerial) return;
+                    g4LastSerial = ser;
+                    const dir = extractBits(dec, 56, 2);
+                    const faceBits = extractBits(dec, 58, 6);
+                    const mv = decodeGanOneHotMove(faceBits, dir);
+                    if (mv) emitMove(mv);
+                  }
+                };
+                nCh.addEventListener("characteristicvaluechanged", nCh._cbGan4Handler);
+                if (wCh) {
+                  const safeWrite = (ch, buf) => (ch.properties && ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse ? ch.writeValueWithoutResponse(buf) : ch.writeValue(buf));
+                  let g4q = Promise.resolve();
+                  const qWrite = (buf) => { g4q = g4q.then(() => safeWrite(wCh, buf)).catch(() => {}); return g4q; };
+                  const reqFacelets = new Uint8Array(20); reqFacelets.set([0xdd, 0x04, 0x00, 0xed]);
+                  const reqBat = new Uint8Array(20); reqBat.set([0xdd, 0x04, 0x00, 0xef]);
+                  qWrite(cipher.encrypt(reqFacelets));
+                  qWrite(cipher.encrypt(reqBat));
+                }
+                subscribedAny = true;
+              } catch {}
+            }
+
+            if (!subscribedQiyi && !subscribedAny && (pName === "moyu" || nameIsMoyu || pName === "auto")) {
+              try {
+                const svc = await server.getPrimaryService(MOYU_SVC);
+                const nCh = await svc.getCharacteristic(MOYU_NOTIFY);
+                let wCh = null;
+                try { wCh = await svc.getCharacteristic(MOYU_WRITE); } catch {}
+                const cipher = makeSaltedCipher(MOYU_KEY, MOYU_IV, pOpts.mac || QIYI_DEFAULT_MAC);
+                let moyuLastCnt = -1;
+                activeProto = "moyu";
+                await nCh.startNotifications();
+                if (nCh._cbMoyuHandler) { try { nCh.removeEventListener("characteristicvaluechanged", nCh._cbMoyuHandler); } catch {} }
+                nCh._cbMoyuHandler = (e) => {
+                  if (device !== targetDev) return;
+                  const dv = e.target.value;
+                  const raw = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+                  if (raw.length < 16) return;
+                  const dec = cipher.decrypt(raw);
+                  const msgType = dec[0];
+                  if (msgType === 0xa1) {
+                    if (moyuLastCnt === -1) moyuLastCnt = extractBits(dec, 109, 8);
+                  } else if (msgType === 0xa4) {
+                    const bat = dec[1];
+                    if (bat >= 0 && bat <= 100) { battery = bat; emitStatus(); }
+                  } else if (msgType === 0xab && gyroEnabled && dec.length >= 17) {
+                    const dvQ = new DataView(dec.buffer, dec.byteOffset, dec.byteLength);
+                    const s30 = 1073741824;
+                    const w = dvQ.getInt32(1, true) / s30;
+                    const x = dvQ.getInt32(5, true) / s30;
+                    const z = -dvQ.getInt32(9, true) / s30;
+                    const y = dvQ.getInt32(13, true) / s30;
+                    handleGyroQuat({ x, y, z, w });
+                  } else if (msgType === 0xa5) {
+                    const curCnt = dec[11];
+                    if (moyuLastCnt === -1) moyuLastCnt = (curCnt + 255) & 0xff;
+                    const diff = (curCnt - moyuLastCnt + 256) & 0xff;
+                    if (diff > 0) {
+                      const n = Math.min(diff, 5);
+                      for (let i = n - 1; i >= 0; i--) {
+                        const code = extractBits(dec, 96 + i * 5, 5);
+                        const mv = MOYU_MOVES[code];
+                        if (mv) emitMove(mv);
+                      }
+                      moyuLastCnt = curCnt;
+                    }
+                  }
+                };
+                nCh.addEventListener("characteristicvaluechanged", nCh._cbMoyuHandler);
+                if (wCh) {
+                  const safeWrite = (ch, buf) => (ch.properties && ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse ? ch.writeValueWithoutResponse(buf) : ch.writeValue(buf));
+                  let mq = Promise.resolve();
+                  const qWrite = (buf) => { mq = mq.then(() => safeWrite(wCh, buf)).catch(() => {}); return mq; };
+                  const reqInfo = new Uint8Array(20); reqInfo[0] = 0xa1;
+                  const reqBat = new Uint8Array(20); reqBat[0] = 0xa4;
+                  moyuWriteFn = (plain) => qWrite(cipher.encrypt(plain));
+                  const gyroCmd = new Uint8Array(20); gyroCmd[0] = 0xac; gyroCmd[2] = gyroEnabled ? 1 : 0;
+                  qWrite(cipher.encrypt(reqInfo));
+                  qWrite(cipher.encrypt(reqBat));
+                  qWrite(cipher.encrypt(gyroCmd));
+                }
+                subscribedAny = true;
+              } catch {}
+            }
+
+            if (!subscribedQiyi && !subscribedAny && pName !== "qiyi" && pName !== "gan" && pName !== "moyu") {
+              // 1. Try any registered external protocol plugin first if matched
+              for (const [cid, drv] of CUSTOM_PROTOS.entries()) {
+                if ((pName === cid || (pName === "auto" && drv.match && drv.match(targetDev))) && drv.attach) {
+                  try {
+                    const ok = await drv.attach(server, targetDev, pOpts, {
+                      emitMove,
+                      emitBattery: (b) => { battery = Math.min(100, Math.max(0, b)); emitStatus(); },
+                    });
+                    if (ok) { activeProto = cid; subscribedAny = true; break; }
+                  } catch {}
+                }
+              }
+            }
+
+            if (!subscribedQiyi && !subscribedAny && pName !== "qiyi" && pName !== "gan" && pName !== "moyu") {
               for (const uuid of svcList) {
                 try {
                   const svc = await server.getPrimaryService(uuid);
                   const chars = await svc.getCharacteristics();
+                  const detectedProto = uuid === GOCUBE_SVC ? "gocube" : uuid === GIIKER_SVC ? "giiker" : pName;
                   let gotNotify = false;
                   for (const ch of chars) {
                     if (ch.properties.notify) {
@@ -663,14 +1173,14 @@ import { BLDFilter } from "./bld-filter.js";
                       }
                       ch._cbGenHandler = (e) => {
                         if (device !== targetDev) return;
-                        const mvs = decodeBlePacket(pName, e.target.value);
+                        const mvs = decodeBlePacket(detectedProto, e.target.value);
                         mvs.forEach((m) => emitMove(m));
                       };
                       ch.addEventListener("characteristicvaluechanged", ch._cbGenHandler);
                       gotNotify = true;
                     }
                   }
-                  if (gotNotify) { subscribedAny = true; break; }
+                  if (gotNotify) { activeProto = detectedProto; subscribedAny = true; break; }
                 } catch {}
               }
             }
@@ -679,7 +1189,7 @@ import { BLDFilter } from "./bld-filter.js";
               throw new Error(
                 pName === "qiyi"
                   ? "Connected, but QiYi GATT service 0xFFF0 / 0xFFF6 was not found on this device."
-                  : "Connected, but no compatible smart cube Bluetooth service was found."
+                  : "Connected, but no compatible smart cube service was found. Try Other / Custom BLE with your cube's Service UUID."
               );
             }
             return subscribedQiyi;
@@ -735,36 +1245,6 @@ import { BLDFilter } from "./bld-filter.js";
         function pushMove(mv) {
           if (!connected) return;
           emitMove(mv);
-        }
-        function simulateScramble(scrStr, stepMs = 100) {
-          if (!connected) connectMock();
-          cancelSim();
-          calibrateSolved();
-          const mvs = BLDFilter.toks(scrStr).map(([c, n]) => c + (Math.abs(n) === 2 ? "2" : n < 0 ? "'" : ""));
-          let t = 80;
-          mvs.forEach((m) => {
-            const id = setTimeout(() => emitMove(m), t);
-            simTimers.push(id);
-            t += stepMs;
-          });
-          return { count: mvs.length, totalMs: t };
-        }
-        function simulateSolve(movesStr, opts = {}) {
-          if (!connected) connectMock();
-          cancelSim();
-          const mvs = BLDFilter.toks(movesStr).map(([c, n]) => c + (Math.abs(n) === 2 ? "2" : n < 0 ? "'" : ""));
-          const memoMs = opts.memoMs != null ? opts.memoMs : 400;
-          const stepMs = opts.stepMs != null ? opts.stepMs : 120;
-          const pauseAt = opts.pauseAt != null ? opts.pauseAt : Math.floor(mvs.length / 2);
-          const pauseMs = opts.pauseMs != null ? opts.pauseMs : 850;
-          let t = memoMs;
-          mvs.forEach((m, idx) => {
-            if (idx === pauseAt && pauseMs > 0) t += pauseMs;
-            const id = setTimeout(() => emitMove(m), t);
-            simTimers.push(id);
-            t += stepMs;
-          });
-          return { count: mvs.length, totalMs: t };
         }
 
         function parseLog(logStr) {
@@ -881,17 +1361,25 @@ import { BLDFilter } from "./bld-filter.js";
           identifyPll,
           buildF2lBreakdown,
           classifySolve,
-          simulateScramble,
           connectBLE,
-          connectMock,
+          registerProtocol,
+          listProtocols,
+          normalizeUuid,
+          makeSaltedCipher,
+          extractBits,
+          gan: { SERVICE: GAN_SVC, GEN3_SERVICE: GAN_GEN3_SVC, GEN4_SERVICE: GAN_GEN4_SVC, KEY: GAN_KEY, IV: GAN_IV, MOVES: GAN_MOVES, decodeOneHotMove: decodeGanOneHotMove },
+          moyu: { SERVICE: MOYU_SVC, KEY: MOYU_KEY, IV: MOYU_IV, MOVES: MOYU_MOVES },
           disconnect,
           resetToScramble,
           calibrateSolved,
           pushMove,
-          simulateSolve,
-          cancelSim,
           onMove: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
           onStatus: (fn) => { statusListeners.add(fn); return () => statusListeners.delete(fn); },
+          onOrientation,
+          setGyroEnabled,
+          calibrateGyro,
+          handleGyroQuat,
+          snapFacingFromQuat,
           parseLog,
           encodeLog,
           recoverMoves,

@@ -1,12 +1,19 @@
 import { Store } from "./storage.js";
 import { TN } from "./scramble.js";
+import { initTimer } from "./timer-main.js";
+import { initSolver } from "./solver-main.js";
+import { installErrorTrap, recordBootError, runSelfCheck, runSelfCheckAsync, bindDiagnosticsUI } from "./diagnostics.js";
+
+installErrorTrap();
+window.runSelfCheck = runSelfCheck;
+window.runSelfCheckAsync = runSelfCheckAsync;
 
 window.TN = TN;
 
 const $ = (i) => document.getElementById(i);
-const F = { t: $("t"), b: $("b") };
-const W = (k) => F[k].contentWindow;
-const API = (k) => W(k) && W(k).CubeAPI;
+const F = { t: $("appTimer"), b: $("appSolver") };
+const APIs = { t: null, b: null };
+const API = (k) => APIs[k];
 
 const NAV = [
   ["Timer", "t", 0],
@@ -76,6 +83,7 @@ window.addEventListener("popstate", (e) => {
 });
 
 function paint(i, memos) {
+  if (i < 0 || i >= NAV.length) return;
   page = i;
   note(i, memos);
   const k = i === 5 ? set : NAV[i][1];
@@ -99,7 +107,6 @@ function go(i) {
   paint(i);
   if (ready && k !== "startup" && API(k)) {
     k === "t" ? API(k).showTab(v) : API(k).showView(v);
-    F[k].focus();
   }
 }
 
@@ -119,32 +126,26 @@ document.querySelectorAll('input[name="startupPage"]').forEach((r) => {
 });
 
 function follow(k) {
-  const d = W(k).document;
+  const root = F[k];
   let i, memos = false;
   if (k === "t") {
-    const n = [...d.querySelectorAll("nav [role=tab]")].findIndex((e) => e.getAttribute("aria-selected") === "true");
+    const n = [...root.querySelectorAll("nav [role=tab]")].findIndex((e) => e.getAttribute("aria-selected") === "true");
+    if (n < 0 || n > 3) return;
     i = n === 3 ? 5 : n;
   } else {
-    const v = ["s", "a", "d", "g"].find((x) => !d.getElementById(x).hidden);
+    const v = ["s", "a", "d", "g"].find((x) => { const el = root.querySelector("#" + x); return el && !el.hidden; });
     i = v === "g" ? 5 : v === "d" ? 4 : 3;
     memos = v === "a";
   }
-  if (F[k].hidden) return;
+  if (root.hidden) return;
   if (i === 5) set = k;
   paint(i, memos);
 }
 
-function theme(from) {
-  const de = W(from).document.documentElement;
-  const th = de.dataset.theme;
-  const ac = de.dataset.accent || "mint";
-  const o = from === "t" ? "b" : "t";
-  document.documentElement.dataset.theme = th;
-  document.documentElement.dataset.accent = ac;
+function syncThemeMeta() {
+  const th = document.documentElement.dataset.theme || "dark";
   const mc = document.querySelector("meta[name=theme-color]");
   if (mc) mc.content = th === "light" ? "#f5f5f2" : th === "oled" ? "#000000" : "#07070a";
-  if (W(o).document.documentElement.dataset.theme !== th && API(o)) API(o).setTheme(th);
-  if (W(o).document.documentElement.dataset.accent !== ac && API(o) && API(o).setAccent) API(o).setAccent(ac);
 }
 
 window.send = (from) => {
@@ -160,78 +161,65 @@ window.replayInSolver = (s, log, style, meta) => {
 };
 window.returnToSolves = () => go(1);
 window.openDrillWeak = (targets) => { go(4); API("b").openFocusDrill(targets); };
+window.getSmartCube = () => (API("t") && API("t").getSmartCube ? API("t").getSmartCube() : null);
 window.getSmartCubeStatus = () => (API("t") && API("t").getSmartCube ? API("t").getSmartCube().getStatus() : { connected: false });
-window.connectMockSmartCube = () => (API("t") && API("t").getSmartCube ? API("t").getSmartCube().connectMock() : null);
+window.getSmartCubeSettings = () => (API("t") && API("t").getSmartSettings ? API("t").getSmartSettings() : null);
+window.setSmartCubeSetting = (k, v) => (API("t") && API("t").setSmartSetting ? API("t").setSmartSetting(k, v) : { ok: false });
+window.toggleSmartCubeConnect = () => (API("t") && API("t").toggleSmartConnect ? API("t").toggleSmartConnect() : null);
+window.calibrateSmartCube = () => (API("t") && API("t").calibrateSmartCube ? API("t").calibrateSmartCube() : null);
+window.syncSolverSmartSettings = () => { try { API("b") && API("b").syncSmartSettings && API("b").syncSmartSettings(); } catch {} };
 
 function addSendBtn(k, sel, text) {
-  const d = W(k).document;
-  if (d.getElementById("solveBtn")) return;
-  const e = d.createElement("button");
+  const root = F[k];
+  if (root.querySelector("#solveBtn")) return;
+  const e = document.createElement("button");
   e.type = "button";
   e.id = "solveBtn";
   e.title = text;
   e.setAttribute("aria-label", text);
   e.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>';
   e.addEventListener("click", () => window.send(k));
-  const host = d.querySelector(sel);
+  const host = root.querySelector(sel);
   if (host) host.append(e);
 }
 
-function waitForFrame(k) {
-  return new Promise((resolve) => {
-    const check = () => {
-      try {
-        if (API(k)) { resolve(); return true; }
-      } catch {}
-      return false;
-    };
-    if (check()) return;
-    F[k].addEventListener("load", () => {
-      if (check()) return;
-      try { W(k).addEventListener("cubeapi-ready", () => check(), { once: true }); } catch {}
-      const iv = setInterval(() => { if (check()) clearInterval(iv); }, 30);
-    });
-    const iv0 = setInterval(() => { if (check()) clearInterval(iv0); }, 40);
-  });
+/* Direct unified boot with fail-safe isolation — zero iframes! */
+try { APIs.t = initTimer(F.t); } catch (e) { recordBootError("Timer boot", e); }
+try { APIs.b = initSolver(F.b); } catch (e) { recordBootError("Solver boot", e); }
+ready = true;
+bindDiagnosticsUI();
+
+addSendBtn("t", ".qs", "Solve");
+const thEl = F.b.querySelector("#b_th");
+if (thEl && thEl.closest(".st-f")) thEl.closest(".st-f").style.display = "none";
+
+new MutationObserver(syncThemeMeta).observe(document.documentElement, { attributeFilter: ["data-theme", "data-accent"] });
+syncThemeMeta();
+
+const tNav = F.t.querySelector("nav");
+if (tNav) new MutationObserver(() => follow("t")).observe(tNav, { subtree: true, attributeFilter: ["aria-selected"] });
+const bMo = new MutationObserver(() => follow("b"));
+["s", "a", "d", "g"].forEach((id) => {
+  const el = F.b.querySelector("#" + id);
+  if (el) bMo.observe(el, { attributeFilter: ["hidden"] });
+});
+for (const pid of ["svp", "b_svp"]) {
+  const p = $(pid);
+  if (p) new MutationObserver(() => { $("setPill").textContent = p.textContent; }).observe(p, { childList: true, characterData: true, subtree: true });
+}
+new MutationObserver(() => {
+  $("bar").hidden = document.body.classList.contains("run") || document.body.classList.contains("hold");
+}).observe(document.body, { attributeFilter: ["class"] });
+
+if (API("t") && API("t").getSmartCube) {
+  const sc = API("t").getSmartCube();
+  sc.onMove((ev) => { try { API("b").onSmartMove && API("b").onSmartMove(ev); } catch {} });
+  sc.onStatus((st) => { try { API("b").onSmartStatus && API("b").onSmartStatus(st); } catch {} });
+  try { API("b").onSmartStatus && API("b").onSmartStatus(sc.getStatus()); } catch {}
+  try { API("b").syncSmartSettings && API("b").syncSmartSettings(); } catch {}
 }
 
-Promise.all([waitForFrame("t"), waitForFrame("b")]).then(() => {
-  ready = true;
-  addSendBtn("t", ".qs", "Solve");
-  const thEl = W("b").document.querySelector("#th");
-  if (thEl && thEl.closest(".st-f")) thEl.closest(".st-f").style.display = "none";
-  for (const n in F) {
-    const d = W(n).document;
-    new MutationObserver(() => theme(n)).observe(d.documentElement, { attributeFilter: ["data-theme", "data-accent"] });
-    if (n === "t") {
-      const nv = d.querySelector("nav");
-      if (nv) new MutationObserver(() => follow("t")).observe(nv, { subtree: true, attributeFilter: ["aria-selected"] });
-    } else {
-      const mo = new MutationObserver(() => follow("b"));
-      ["s", "a", "d", "g"].forEach((id) => {
-        const el = d.getElementById(id);
-        if (el) mo.observe(el, { attributeFilter: ["hidden"] });
-      });
-    }
-    const p = d.getElementById("svp");
-    const st = d.createElement("style");
-    st.textContent = ".st-top{display:none!important}";
-    d.head.append(st);
-    if (p) new MutationObserver(() => { $("setPill").textContent = p.textContent; }).observe(p, { childList: true, characterData: true, subtree: true });
-  }
-  theme("t");
-  const body = W("t").document.body;
-  new MutationObserver(() => { $("bar").hidden = body.classList.contains("run") || body.classList.contains("hold"); }).observe(body, { attributeFilter: ["class"] });
-  if (API("t") && API("t").getSmartCube) {
-    const sc = API("t").getSmartCube();
-    sc.onMove((ev) => { try { API("b").onSmartMove && API("b").onSmartMove(ev); } catch {} });
-    sc.onStatus((st) => { try { API("b").onSmartStatus && API("b").onSmartStatus(st); } catch {} });
-    try { API("b").onSmartStatus && API("b").onSmartStatus(sc.getStatus()); } catch {}
-  }
-  go(page);
-});
-
-paint(page);
+go(page);
 
 /* Service Worker registration & update banner */
 let pwaReg = null;

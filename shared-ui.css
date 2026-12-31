@@ -1,0 +1,75 @@
+/* Shared Smart-Cube & Cross-App UI Components (Timer + Solver) */
+.sc-msg {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mut);
+  padding: 0;
+  margin: 0 0 2px;
+  background: none;
+  border: 0;
+}
+.sc-msg.sc-on {
+  color: var(--ok, #4ade80);
+}
+.sc-msg.sc-err {
+  color: var(--bad, #f87171);
+}
+.sc-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 4px 0 2px;
+}
+.sc-pill-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--bd);
+  background: var(--s2, rgba(255, 255, 255, 0.06));
+  color: var(--tx);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+.sc-pill-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tx) 10%, var(--s2, rgba(255, 255, 255, 0.06)));
+}
+.sc-pill-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sc-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.sc-badge-row[hidden] { display: none !important; }
+.sc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: color-mix(in srgb, var(--ok, #4ade80) 14%, var(--s2, rgba(255,255,255,0.06)));
+  color: var(--ok, #4ade80);
+  border: 1px solid color-mix(in srgb, var(--ok, #4ade80) 35%, transparent);
+  cursor: pointer;
+}
+.sc-sync-q {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--mut);
+  border: 1px solid var(--bd);
+  cursor: pointer;
+}
+.sc-sync-q:hover { color: var(--tx); border-color: var(--ac); }

@@ -1,6 +1,5 @@
-/* no blue flash on tap; the keyboard focus ring is unaffected */
-*{-webkit-tap-highlight-color:transparent}
-      :root {
+#appTimer, #appTimer *{-webkit-tap-highlight-color:transparent}
+#appTimer{
         box-sizing: border-box;
         padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
         --bg: #07070a;
@@ -18,7 +17,7 @@
         color-scheme: dark;
         background: var(--bg);
       }
-      :root[data-theme="light"] {
+html[data-theme="light"] #appTimer{
         --bg: #f5f5f2;
         --ink: #17191c;
         --dim: #6a7078;
@@ -31,15 +30,14 @@
         --border: #c3c4bd;
         color-scheme: light;
       }
-      * {
+#appTimer, #appTimer *{
         box-sizing: border-box;
         -webkit-tap-highlight-color: transparent;
       }
-      html,
-      body {
+html #appTimer, #appTimer{
         height: 100%;
       }
-      body {
+#appTimer{
         margin: 0;
         background: var(--bg);
         color: var(--ink);
@@ -53,14 +51,14 @@
           sans-serif;
         font-variant-numeric: tabular-nums;
       }
-      .app {
+#appTimer .app{
         max-width: 760px;
         height: 100%;
         margin: auto;
         display: flex;
         flex-direction: column;
       }
-      header {
+#appTimer header{
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
@@ -68,26 +66,23 @@
         padding: 10px 12px;
         border-bottom: 1px solid var(--line);
       }
-      h1 {
+#appTimer h1{
         font-size: 19px;
         font-weight: 800;
         letter-spacing: -0.02em;
         margin: 0 auto 0 0;
       }
-      nav {
+#appTimer nav{
         display: flex;
         gap: 4px;
         width: 100%;
       }
-      nav button {
+#appTimer nav button{
         flex: 1;
         padding: 9px 4px;
         font-size: 14px;
       }
-      button,
-      select,
-      input[type="text"],
-      textarea {
+#appTimer button, #appTimer select, #appTimer input[type="text"], #appTimer textarea{
         font: inherit;
         color: var(--ink);
         background: var(--panel);
@@ -96,26 +91,26 @@
         padding: 10px 14px;
         min-width: 0;
       }
-      button {
+#appTimer button{
         cursor: pointer;
         font-weight: 700;
         border-radius: 999px;
         padding: 10px 18px;
       }
-      button:active {
+#appTimer button:active{
         opacity: 0.7;
       }
-      nav button[aria-selected="true"] {
+#appTimer nav button[aria-selected="true"]{
         border-color: var(--ink);
       }
-      :focus-visible {
+#appTimer :focus-visible{
         outline: 2px solid var(--good);
         outline-offset: 2px;
       }
-      #pad:focus:not(:focus-visible) {
+#appTimer #pad:focus:not(:focus-visible){
         outline: none;
       }
-      section {
+#appTimer section{
         flex: 1;
         min-height: 0;
         overflow: auto;
@@ -124,13 +119,13 @@
         flex-direction: column;
         gap: 10px;
       }
-      section > * {
+#appTimer section > *{
         flex: none;
       }
-      .x {
+#appTimer .x{
         transition: opacity 0.2s;
       }
-      #scr {
+#appTimer #scr{
         text-align: center;
         font:
           800 var(--ss)/1.6 ui-monospace,
@@ -138,7 +133,7 @@
         overflow-wrap: anywhere;
         margin-bottom: 8px;
       }
-      #v0 > #pad {
+#appTimer #v0 > #pad{
         flex: 1 0 180px;
         display: flex;
         flex-direction: column;
@@ -150,83 +145,74 @@
         -webkit-user-select: none;
         cursor: pointer;
       }
-      #t {
+#appTimer #t{
         font-size: calc(clamp(4rem, 21vw, 8rem) * var(--ts));
         font-weight: 800;
         letter-spacing: -0.03em;
         line-height: 1;
       }
-      #t.go {
+#appTimer #t.go{
         color: var(--good);
       }
-      #t.wait {
+#appTimer #t.wait{
         color: var(--bad);
       }
-      #msg,
-      #hint {
+#appTimer #msg, #appTimer #hint{
         min-height: 1.4em;
         color: var(--dim);
         font-size: 14px;
       }
-      .row {
+#appTimer .row{
         display: flex;
         gap: 8px;
         justify-content: center;
         flex-wrap: wrap;
         align-items: center;
       }
-      #net {
+#appTimer #net{
         width: 150px;
         align-self: center;
         display: block;
         margin: 4px auto;
       }
-      #right,
-      .stats-cards {
+#appTimer #right, #appTimer .stats-cards{
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
       }
-      #right > div,
-      .stat-card {
+#appTimer #right > div, #appTimer .stat-card{
         background: var(--panel);
         border-radius: 14px;
         padding: 10px 12px;
       }
-      #right > div {
+#appTimer #right > div{
         text-align: center;
         font-size: 22px;
         font-weight: 800;
       }
-      #right small,
-      .stat-card small {
+#appTimer #right small, #appTimer .stat-card small{
         display: block;
         color: var(--dim);
         font-size: 13px;
         font-weight: 400;
       }
-      .stat-card strong {
+#appTimer .stat-card strong{
         font-size: 26px;
       }
-      .page-title,
-      .settings-title {
+#appTimer .page-title, #appTimer .settings-title{
         font-size: 19px;
         font-weight: 800;
       }
-      .page-sub,
-      .settings-sub,
-      .chart-foot,
-      .stats-chart-head span,
-      .settings-message {
+#appTimer .page-sub, #appTimer .settings-sub, #appTimer .chart-foot, #appTimer .stats-chart-head span, #appTimer .settings-message{
         color: var(--dim);
         font-size: 13px;
       }
-      .solve-tools {
+#appTimer .solve-tools{
         display: grid;
         grid-template-columns: 1fr auto;
         gap: 8px;
       }
-      ol {
+#appTimer ol{
         list-style: none;
         margin: 0;
         padding: 0;
@@ -234,69 +220,67 @@
         grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
         gap: 8px;
       }
-      ol button {
+#appTimer ol button{
         width: 100%;
         border-radius: 14px;
         font-size: 18px;
       }
-      #empty,
-      #noMatches {
+#appTimer #empty, #appTimer #noMatches{
         color: var(--dim);
         text-align: center;
         padding: 24px;
         background: var(--panel);
         border-radius: 18px;
       }
-      .stats-chart-card,
-      .stats-table-wrap {
+#appTimer .stats-chart-card, #appTimer .stats-table-wrap{
         background: var(--panel);
         border-radius: 18px;
         padding: 12px 14px;
       }
-      .stats-chart-head {
+#appTimer .stats-chart-head{
         display: flex;
         justify-content: space-between;
       }
-      .stats-table-title {
+#appTimer .stats-table-title{
         font-weight: 800;
       }
-      .stats-legend {
+#appTimer .stats-legend{
         display: flex;
         gap: 14px;
         font-size: 13px;
         color: var(--dim);
       }
-      .stats-legend i {
+#appTimer .stats-legend i{
         display: inline-block;
         width: 14px;
         height: 3px;
         margin-right: 6px;
         vertical-align: middle;
       }
-      .legend-single {
+#appTimer .legend-single{
         background: var(--ink);
       }
-      .legend-ao5 {
+#appTimer .legend-ao5{
         background: var(--gold);
       }
-      .legend-dnf {
+#appTimer .legend-dnf{
         background: var(--bad);
       }
-      .legend-goal {
+#appTimer .legend-goal{
         background: var(--good);
       }
-      #graph {
+#appTimer #graph{
         display: block;
         width: 100%;
         touch-action: pan-y;
         cursor: crosshair;
       }
-      #gtip {
+#appTimer #gtip{
         font-size: 14px;
         min-height: 3.4em;
         margin-top: 6px;
       }
-      #gtip small {
+#appTimer #gtip small{
         display: block;
         color: var(--dim);
         font:
@@ -305,30 +289,28 @@
         overflow-wrap: anywhere;
         margin-top: 2px;
       }
-      table {
+#appTimer table{
         width: 100%;
         border-collapse: collapse;
         text-align: right;
       }
-      td,
-      th {
+#appTimer td, #appTimer th{
         padding: 8px 4px;
         border-bottom: 1px solid var(--line);
       }
-      td:first-child,
-      th:first-child {
+#appTimer td:first-child, #appTimer th:first-child{
         text-align: left;
         color: var(--dim);
       }
-      .st-top {
+#appTimer .st-top{
         display: flex;
         align-items: center;
         gap: 10px;
       }
-      .st-top .settings-title {
+#appTimer .st-top .settings-title{
         flex: 1;
       }
-      .st-pill {
+#appTimer .st-pill{
         font-size: 12px;
         font-weight: 800;
         padding: 4px 11px;
@@ -336,16 +318,16 @@
         background: var(--panel2);
         color: var(--dim);
       }
-      .st-pill.on {
+#appTimer .st-pill.on{
         background: var(--good);
         color: var(--bg);
       }
-      .st-sec {
+#appTimer .st-sec{
         background: var(--panel);
         border-radius: 18px;
         overflow: hidden;
       }
-      .st-sec > summary {
+#appTimer .st-sec > summary{
         display: flex;
         align-items: center;
         gap: 12px;
@@ -354,10 +336,10 @@
         list-style: none;
         min-height: 58px;
       }
-      .st-sec > summary::-webkit-details-marker {
+#appTimer .st-sec > summary::-webkit-details-marker{
         display: none;
       }
-      .st-sec > summary::after {
+#appTimer .st-sec > summary::after{
         content: "";
         width: 9px;
         height: 9px;
@@ -367,10 +349,10 @@
         transition: transform 0.2s;
         flex: none;
       }
-      .st-sec[open] > summary::after {
+#appTimer .st-sec[open] > summary::after{
         transform: rotate(225deg);
       }
-      .st-n {
+#appTimer .st-n{
         width: 28px;
         height: 28px;
         border-radius: 50%;
@@ -381,49 +363,46 @@
         font-weight: 800;
         flex: none;
       }
-      .st-t {
+#appTimer .st-t{
         display: grid;
         flex: 1;
       }
-      .st-t b {
+#appTimer .st-t b{
         font-size: 17px;
       }
-      .st-t small,
-      .st-sec label small {
+#appTimer .st-t small, #appTimer .st-sec label small{
         color: var(--dim);
         font-size: 13px;
         font-weight: 400;
       }
-      .st-body {
+#appTimer .st-body{
         padding: 4px 16px 18px;
         display: grid;
         gap: 18px;
       }
-      .st-body select,
-      .st-body input[type="text"],
-      .st-body textarea {
+#appTimer .st-body select, #appTimer .st-body input[type="text"], #appTimer .st-body textarea{
         background: var(--bg);
         width: 100%;
       }
-      .st-body button {
+#appTimer .st-body button{
         background: var(--panel2);
         font-size: 14px;
       }
-      .st-sw {
+#appTimer .st-sw{
         display: flex;
         align-items: center;
         gap: 14px;
         cursor: pointer;
       }
-      .st-sw > span {
+#appTimer .st-sw > span{
         flex: 1;
         display: grid;
         gap: 2px;
       }
-      .st-sw strong {
+#appTimer .st-sw strong{
         font-size: 15px;
       }
-      .st-sw input {
+#appTimer .st-sw input{
         appearance: none;
         -webkit-appearance: none;
         width: 50px;
@@ -436,7 +415,7 @@
         flex: none;
         cursor: pointer;
       }
-      .st-sw input::after {
+#appTimer .st-sw input::after{
         content: "";
         position: absolute;
         top: 2px;
@@ -447,56 +426,53 @@
         background: var(--dim);
         transition: left 0.2s;
       }
-      .st-sw input:checked {
+#appTimer .st-sw input:checked{
         background: var(--good);
         border-color: var(--good);
       }
-      .st-sw input:checked::after {
+#appTimer .st-sw input:checked::after{
         left: 22px;
         background: var(--bg);
       }
-      .st-f {
+#appTimer .st-f{
         display: grid;
         gap: 6px;
         font-weight: 700;
         font-size: 15px;
       }
-      .st-f input[type="range"] {
+#appTimer .st-f input[type="range"]{
         width: 100%;
         accent-color: var(--ink);
       }
-      .seg {
+#appTimer .seg{
         display: flex;
         gap: 2px;
         padding: 3px;
         background: var(--panel2);
         border-radius: 999px;
       }
-      .st-body .seg button {
+#appTimer .st-body .seg button{
         flex: 1;
         background: transparent;
         color: var(--dim);
       }
-      .st-body .seg button.on {
+#appTimer .st-body .seg button.on{
         background: var(--ink);
         color: var(--bg);
       }
-      .settings-session,
-      .settings-create {
+#appTimer .settings-session, #appTimer .settings-create{
         display: grid;
         gap: 8px;
       }
-      .settings-session-actions,
-      .settings-actions {
+#appTimer .settings-session-actions, #appTimer .settings-actions{
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
       }
-      .st-body .danger-soft,
-      #reset {
+#appTimer .st-body .danger-soft, #appTimer #reset{
         color: var(--bad);
       }
-      dialog {
+#appTimer dialog{
         color: var(--ink);
         background: var(--panel);
         border: 1px solid var(--border);
@@ -509,26 +485,25 @@
         -webkit-overflow-scrolling: touch;
         padding: 14px;
       }
-      dialog::backdrop {
+#appTimer dialog::backdrop{
         background: #000b;
       }
-      dialog textarea,
-      dialog input[type="text"] {
+#appTimer dialog textarea, #appTimer dialog input[type="text"]{
         width: 100%;
         background: var(--bg);
         margin: 10px 0;
       }
-      dialog button {
+#appTimer dialog button{
         background: var(--panel2);
       }
-      .qs #prev:disabled {
+#appTimer .qs #prev:disabled{
         opacity: 0.35;
       }
-      .qs {
+#appTimer .qs{
         gap: 6px;
         flex-wrap: nowrap;
       }
-      .qs .seg {
+#appTimer .qs .seg{
         display: flex;
         flex: 1;
         gap: 2px;
@@ -536,7 +511,7 @@
         background: var(--panel2);
         border-radius: 999px;
       }
-      .qs .seg button {
+#appTimer .qs .seg button{
         flex: 1;
         background: transparent;
         color: var(--dim);
@@ -544,13 +519,11 @@
         font-size: 12.5px;
         min-width: 0;
       }
-      .qs .seg button.on {
+#appTimer .qs .seg button.on{
         background: var(--ink);
         color: var(--bg);
       }
-      .qs #prev,
-      .qs #new,
-      .qs #solveBtn {
+#appTimer .qs #prev, #appTimer .qs #new, #appTimer .qs #solveBtn{
         flex: none;
         width: 40px;
         height: 40px;
@@ -559,9 +532,7 @@
         place-items: center;
         border-radius: 50%;
       }
-      .qs #prev svg,
-      .qs #new svg,
-      .qs #solveBtn svg {
+#appTimer .qs #prev svg, #appTimer .qs #new svg, #appTimer .qs #solveBtn svg{
         width: 20px;
         height: 20px;
         fill: none;
@@ -570,10 +541,10 @@
         stroke-linecap: round;
         stroke-linejoin: round;
       }
-      #v0 > #pad {
+#appTimer #v0 > #pad{
         border-radius: 28px;
       }
-      @keyframes pl {
+@keyframes pl{
         0%,
         100% {
           box-shadow: inset 0 0 0 1.5px transparent;
@@ -584,53 +555,53 @@
             inset 0 0 36px -8px var(--border);
         }
       }
-      body:not(.run):not(.hold) #v0 > #pad {
+body:not(.run):not(.hold) #appTimer #v0 > #pad{
         animation: pl 2.6s ease-in-out infinite;
       }
-      .l5 {
+#appTimer .l5{
         text-align: center;
       }
-      .l5 > small {
+#appTimer .l5 > small{
         display: block;
         color: var(--dim);
         font-size: 13px;
         margin-bottom: 6px;
       }
-      .l5 button {
+#appTimer .l5 button{
         padding: 6px 12px;
         font-size: 15px;
       }
-      .ph-row {
+#appTimer .ph-row{
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
       }
-      .ph-row button {
+#appTimer .ph-row button{
         padding: 8px 14px;
         font-size: 14px;
       }
-      ol button {
+#appTimer ol button{
         display: flex;
         flex-direction: column;
         align-items: center;
         line-height: 1.2;
         padding: 7px 8px;
       }
-      ol button .n {
+#appTimer ol button .n{
         font-size: 11px;
         font-weight: 400;
         color: var(--dim);
       }
-      ol button.best {
+#appTimer ol button.best{
         border-color: var(--good);
         color: var(--good);
       }
-      ol button.worst {
+#appTimer ol button.worst{
         border-color: var(--bad);
         color: var(--bad);
       }
-      .scrbox {
+#appTimer .scrbox{
         display: flex;
         gap: 8px;
         align-items: flex-start;
@@ -639,46 +610,45 @@
         padding: 8px 8px 8px 12px;
         margin: 8px 0;
       }
-      #ds {
+#appTimer #ds{
         flex: 1;
         font:
           13px/1.5 ui-monospace,
           monospace;
         overflow-wrap: anywhere;
       }
-      .scrbox button {
+#appTimer .scrbox button{
         flex: none;
         padding: 6px 12px;
         font-size: 13px;
       }
-      #dm {
+#appTimer #dm{
         margin-top: -4px;
       }
-      #dsp div {
+#appTimer #dsp div{
         display: flex;
         justify-content: space-between;
         font-size: 14px;
         padding: 3px 0;
         border-bottom: 1px solid var(--line);
       }
-      #msg.pb {
+#appTimer #msg.pb{
         color: var(--gold);
         font-weight: 700;
       }
-      .st-f > small {
+#appTimer .st-f > small{
         color: var(--dim);
         font-size: 13px;
         font-weight: 400;
       }
-      .st-t small.warn,
-      .settings-message.warn {
+#appTimer .st-t small.warn, #appTimer .settings-message.warn{
         color: var(--gold);
       }
-      #dist {
+#appTimer #dist{
         display: block;
         width: 100%;
       }
-      #typebox {
+#appTimer #typebox{
         flex: 1 0 180px;
         display: flex;
         flex-direction: column;
@@ -687,236 +657,218 @@
         gap: 10px;
         text-align: center;
       }
-      #tt {
+#appTimer #tt{
         width: min(100%, 320px);
         text-align: center;
         font-size: clamp(2rem, 10vw, 3rem);
         font-weight: 800;
         letter-spacing: -0.02em;
       }
-      #tmsg {
+#appTimer #tmsg{
         min-height: 1.4em;
         color: var(--dim);
         font-size: 14px;
       }
-      #tmsg.pb {
+#appTimer #tmsg.pb{
         color: var(--gold);
         font-weight: 700;
       }
-      /* wide screens (tablet landscape, desktop) and landscape phones: timer in the middle, side panel on the right */
-      /* columns */
-      .sc {
+#appTimer .sc{
         display: flex;
         flex-direction: column;
         gap: 10px;
         min-width: 0;
       }
-      @media (min-width: 860px), (orientation: landscape) and (max-height: 520px) {
-        #v0 {
+@media (min-width: 860px), (orientation: landscape) and (max-height: 520px){
+#appTimer #v0{
           display: grid;
           grid-template-columns: 1fr var(--side, 340px);
           grid-template-rows: auto 1fr;
           gap: 12px 18px;
           align-content: stretch;
         }
-        #v0 > .x:first-child {
+#appTimer #v0 > .x:first-child{
           grid-column: 1;
           grid-row: 1;
         }
-        #v0 > #pad,
-        #v0 > #typebox {
+#appTimer #v0 > #pad, #appTimer #v0 > #typebox{
           grid-column: 1;
           grid-row: 2;
           min-height: 140px;
         }
-        #v0 > .x:last-child {
+#appTimer #v0 > .x:last-child{
           grid-column: 2;
           grid-row: 1 / span 2;
           display: flex;
           flex-direction: column;
           gap: 10px;
         }
-        #v0 > .x:last-child > * {
+#appTimer #v0 > .x:last-child > *{
           flex: none;
         }
-        #net {
+#appTimer #net{
           width: min(100%, var(--netw, 260px));
           height: auto;
           aspect-ratio: 122/92;
           align-self: center;
         }
-      }
-      @media (min-width: 860px) {
-        .app {
+}
+@media (min-width: 860px){
+#appTimer .app{
           max-width: 1180px;
         }
-        header {
+#appTimer header{
           flex-wrap: nowrap;
           padding: 10px 18px;
         }
-        h1 {
+#appTimer h1{
           margin: 0 auto 0 0;
           white-space: nowrap;
         }
-        nav {
+#appTimer nav{
           width: auto;
           margin-left: auto;
         }
-        nav button {
+#appTimer nav button{
           flex: none;
           padding: 9px 20px;
         }
-        section {
+#appTimer section{
           padding: 18px 22px;
         }
-        #t {
+#appTimer #t{
           font-size: calc(clamp(6rem, 11vw, 12rem) * var(--ts));
         }
-        #v0 {
+#appTimer #v0{
           grid-template-rows: auto auto;
           align-content: start;
         }
-        #v0 > #pad,
-        #v0 > #typebox {
+#appTimer #v0 > #pad, #appTimer #v0 > #typebox{
           height: clamp(260px, 46vh, 460px);
         }
-        #v2,
-        #v3 {
+#appTimer #v2, #appTimer #v3{
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 12px 16px;
           align-items: start;
           align-content: start;
         }
-        #v2 > .page-head,
-        #v2 > #statsCards,
-        #v3 > .st-top,
-        #v3 > div:last-child {
+#appTimer #v2 > .page-head, #appTimer #v2 > #statsCards, #appTimer #v3 > .st-top, #appTimer #v3 > div:last-child{
           grid-column: 1/-1;
         }
-        #statsCards {
+#appTimer #statsCards{
           grid-template-columns: repeat(4, 1fr);
         }
-      }
-      @media (orientation: landscape) and (max-height: 520px) {
-        :root {
+}
+@media (orientation: landscape) and (max-height: 520px){
+#appTimer{
           --side: 280px;
           --netw: 150px;
         }
-        #v0 {
+#appTimer #v0{
           grid-template-rows: auto 1fr;
           align-content: stretch;
         }
-        #v0 > #pad,
-        #v0 > #typebox {
+#appTimer #v0 > #pad, #appTimer #v0 > #typebox{
           height: auto;
         }
-        #v0 > .x:last-child {
+#appTimer #v0 > .x:last-child{
           gap: 6px;
         }
-        #undo {
+#appTimer #undo{
           padding: 5px 10px;
           font-size: 13px;
         }
-        #right {
+#appTimer #right{
           gap: 6px;
         }
-        #right > div {
+#appTimer #right > div{
           padding: 4px 8px;
           font-size: 18px;
         }
-        #right small {
+#appTimer #right small{
           font-size: 11px;
         }
-        .l5 > small {
+#appTimer .l5 > small{
           font-size: 11px;
           margin-bottom: 3px;
         }
-        .l5 button {
+#appTimer .l5 button{
           padding: 4px 10px;
           font-size: 13px;
         }
-        #scr {
+#appTimer #scr{
           font-size: min(var(--ss), 17px);
         }
-        header {
+#appTimer header{
           flex-wrap: nowrap;
           padding: 4px 10px;
           gap: 6px;
         }
-        h1 {
+#appTimer h1{
           font-size: 15px;
           margin: 0 auto 0 0;
           white-space: nowrap;
         }
-        nav {
+#appTimer nav{
           width: auto;
           margin-left: auto;
         }
-        nav button {
+#appTimer nav button{
           flex: none;
           padding: 6px 12px;
           font-size: 13px;
         }
-        section {
+#appTimer section{
           padding: 8px 12px;
           gap: 8px;
         }
-        #t {
+#appTimer #t{
           font-size: calc(clamp(3.5rem, 24vh, 7rem) * var(--ts));
         }
-        #scr {
+#appTimer #scr{
           margin-bottom: 2px;
           line-height: 1.35;
         }
-      }
-      #v0,
-      #v1,
-      #v2,
-      #v3 {
+}
+#appTimer #v0, #appTimer #v1, #appTimer #v2, #appTimer #v3{
         touch-action: pan-y;
       }
-      [hidden] {
+#appTimer [hidden]{
         display: none !important;
       }
-      body.run header,
-      body.run .x,
-      body.hold header,
-      body.hold .x,
-      body.hold #hint,
-      body.hold #msg {
+body.run #appTimer header, body.run #appTimer .x, body.hold #appTimer header, body.hold #appTimer .x, body.hold #appTimer #hint, body.hold #appTimer #msg{
         opacity: 0;
         pointer-events: none;
       }
-      @media (prefers-reduced-motion: reduce) {
-        * {
+@media (prefers-reduced-motion: reduce){
+#appTimer, #appTimer *{
           transition: none !important;
           animation: none !important;
         }
-      }
-      /* Refinement pass: stats, solve history and settings. Timer surface intentionally untouched. */
-      .page-head {
+}
+#appTimer .page-head{
         display: flex;
         align-items: flex-end;
         justify-content: space-between;
         gap: 12px;
         margin-bottom: 2px;
       }
-      #statsCards {
+#appTimer #statsCards{
         gap: 9px;
       }
-      .stat-card {
+#appTimer .stat-card{
         border: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
         padding: 13px 14px;
         min-width: 0;
       }
-      .stat-card small {
+#appTimer .stat-card small{
         letter-spacing: 0.025em;
         text-transform: uppercase;
         font-size: 10px;
         font-weight: 750;
       }
-      .stat-card strong {
+#appTimer .stat-card strong{
         display: block;
         font-size: clamp(21px, 5vw, 27px);
         letter-spacing: -0.035em;
@@ -924,68 +876,63 @@
         margin-top: 4px;
         overflow-wrap: anywhere;
       }
-      .stats-chart-card,
-      .stats-table-wrap {
+#appTimer .stats-chart-card, #appTimer .stats-table-wrap{
         border: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
         box-shadow: 0 5px 18px #00000012;
       }
-      .stats-chart-head {
+#appTimer .stats-chart-head{
         align-items: center;
         gap: 8px;
         margin-bottom: 10px;
       }
-      .stats-chart-head strong,
-      .stats-table-title {
+#appTimer .stats-chart-head strong, #appTimer .stats-table-title{
         font-size: 15px;
         letter-spacing: -0.01em;
       }
-      .stats-legend {
+#appTimer .stats-legend{
         flex-wrap: wrap;
         row-gap: 7px;
         margin: 8px 0 4px;
         font-size: 11px;
       }
-      #graph,
-      #dist {
+#appTimer #graph, #appTimer #dist{
         overflow: visible;
         max-height: 250px;
       }
-      #gtip {
+#appTimer #gtip{
         padding: 9px 11px;
         border-radius: 11px;
         background: var(--bg);
         border: 1px solid var(--line);
         min-height: 54px;
       }
-      .chart-foot {
+#appTimer .chart-foot{
         margin-top: 7px;
         line-height: 1.45;
       }
-      .stats-table-wrap {
+#appTimer .stats-table-wrap{
         overflow-x: auto;
       }
-      table {
+#appTimer table{
         font-size: 13px;
         font-variant-numeric: tabular-nums;
       }
-      td,
-      th {
+#appTimer td, #appTimer th{
         padding: 10px 7px;
         white-space: nowrap;
       }
-      th {
+#appTimer th{
         font-size: 11px;
         text-transform: uppercase;
         letter-spacing: 0.04em;
         color: var(--dim);
       }
-      .solve-tools input,
-      .solve-tools select {
+#appTimer .solve-tools input, #appTimer .solve-tools select{
         border: 1px solid var(--line);
         border-radius: 13px;
         min-height: 44px;
       }
-      #list button {
+#appTimer #list button{
         border: 1px solid var(--line);
         background: var(--panel);
         transition:
@@ -993,86 +940,79 @@
           border-color 0.15s,
           background 0.15s;
       }
-      #list button:active {
+#appTimer #list button:active{
         transform: scale(0.98);
       }
-      .st-top {
+#appTimer .st-top{
         padding: 2px 1px 5px;
       }
-      .st-sec {
+#appTimer .st-sec{
         border: 1px solid color-mix(in srgb, var(--line) 88%, transparent);
         box-shadow: 0 4px 14px #00000010;
       }
-      .st-sec > summary {
+#appTimer .st-sec > summary{
         transition: background 0.18s;
       }
-      .st-sec > summary:active {
+#appTimer .st-sec > summary:active{
         background: var(--panel2);
       }
-      .st-t b {
+#appTimer .st-t b{
         letter-spacing: -0.015em;
       }
-      .st-body {
+#appTimer .st-body{
         gap: 19px;
       }
-      .st-f {
+#appTimer .st-f{
         gap: 8px;
       }
-      .st-body select,
-      .st-body input[type="text"],
-      .st-body textarea {
+#appTimer .st-body select, #appTimer .st-body input[type="text"], #appTimer .st-body textarea{
         border: 1px solid var(--line);
         border-radius: 12px;
         min-height: 44px;
       }
-      .st-body button {
+#appTimer .st-body button{
         border: 1px solid transparent;
         transition:
           background 0.15s,
           border-color 0.15s;
       }
-      .st-body button:focus-visible {
+#appTimer .st-body button:focus-visible{
         border-color: var(--good);
       }
-      .st-body .seg {
+#appTimer .st-body .seg{
         padding: 4px;
       }
-      .st-body .seg button.on {
+#appTimer .st-body .seg button.on{
         box-shadow: 0 1px 4px #0003;
       }
-      .st-sw {
+#appTimer .st-sw{
         padding: 2px 0;
       }
-      .settings-message {
+#appTimer .settings-message{
         line-height: 1.5;
       }
-      @media (min-width: 600px) {
-        #statsCards {
+@media (min-width: 600px){
+#appTimer #statsCards{
           grid-template-columns: repeat(4, minmax(0, 1fr));
         }
-        .stat-card {
+#appTimer .stat-card{
           padding: 14px 15px;
         }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
+}
+@media (prefers-reduced-motion: reduce){
+#appTimer, #appTimer *, #appTimer *::before, #appTimer *::after{
           scroll-behavior: auto !important;
           animation-duration: 0.01ms !important;
           animation-iteration-count: 1 !important;
           transition-duration: 0.01ms !important;
         }
-      }
-
-      /* Copy icon buttons */
-
-      :root {
+}
+#appTimer{
         --i-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8.5' y='8.5' width='11.5' height='12' rx='2.2'/%3E%3Cpath d='M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9.5a2 2 0 0 0 2 2h2.5'/%3E%3C/svg%3E");
         --i-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
         --i-err: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
       }
-      button#cs {
+#appTimer button#cs{
         width: 36px !important;
         height: 36px !important;
         min-height: 36px !important;
@@ -1088,10 +1028,10 @@
         color: var(--ink) !important;
         border: 0 !important;
       }
-      button#cs[hidden] {
+#appTimer button#cs[hidden]{
         display: none !important;
       }
-      button#cs::before {
+#appTimer button#cs::before{
         content: "";
         display: block;
         width: 18px;
@@ -1100,39 +1040,38 @@
         -webkit-mask: var(--i-copy) center/contain no-repeat;
         mask: var(--i-copy) center/contain no-repeat;
       }
-      button#cs[data-st="ok"] {
+#appTimer button#cs[data-st="ok"]{
         color: var(--good) !important;
         border-color: var(--good) !important;
       }
-      button#cs[data-st="ok"]::before {
+#appTimer button#cs[data-st="ok"]::before{
         -webkit-mask-image: var(--i-ok);
         mask-image: var(--i-ok);
       }
-      button#cs[data-st="err"] {
+#appTimer button#cs[data-st="err"]{
         color: var(--bad) !important;
         border-color: var(--bad) !important;
       }
-      button#cs[data-st="err"]::before {
+#appTimer button#cs[data-st="err"]::before{
         -webkit-mask-image: var(--i-err);
         mask-image: var(--i-err);
       }
-
-      #scr {
+#appTimer #scr{
         -webkit-user-select: none;
         user-select: none;
         -webkit-touch-callout: none;
       }
-      #scr.lp {
+#appTimer #scr.lp{
         opacity: 0.5;
         transition: opacity 0.5s linear;
       }
-      button#copy {
+#appTimer button#copy{
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 9px;
       }
-      button#copy::before {
+#appTimer button#copy::before{
         content: "";
         display: block;
         width: 18px;
@@ -1142,21 +1081,21 @@
         -webkit-mask: var(--i-copy) center/contain no-repeat;
         mask: var(--i-copy) center/contain no-repeat;
       }
-      button#copy[data-st="ok"] {
+#appTimer button#copy[data-st="ok"]{
         color: var(--good);
       }
-      button#copy[data-st="ok"]::before {
+#appTimer button#copy[data-st="ok"]::before{
         -webkit-mask-image: var(--i-ok);
         mask-image: var(--i-ok);
       }
-      button#copy[data-st="err"] {
+#appTimer button#copy[data-st="err"]{
         color: var(--bad);
       }
-      button#copy[data-st="err"]::before {
+#appTimer button#copy[data-st="err"]::before{
         -webkit-mask-image: var(--i-err);
         mask-image: var(--i-err);
       }
-      #btToast {
+#appTimer #btToast{
         position: fixed;
         left: 50%;
         bottom: calc(24px + env(safe-area-inset-bottom, 0px));
@@ -1176,237 +1115,207 @@
         max-width: calc(100vw - 32px);
         white-space: nowrap;
       }
-      #btToast.on {
+#appTimer #btToast.on{
         opacity: 1;
         transform: translate(-50%, 0);
       }
-
-      @media (min-width: 1100px) and (min-height: 600px) {
-        .app {
+@media (min-width: 1100px) and (min-height: 600px){
+#appTimer .app{
           max-width: 1320px;
         }
-        :root {
+#appTimer{
           --side: 420px;
           --netw: 380px;
         }
-        #v0 > #pad,
-        #v0 > #typebox {
+#appTimer #v0 > #pad, #appTimer #v0 > #typebox{
           height: clamp(320px, 62vh, 720px);
         }
+}
+#appTimer .flt-pill-row{ margin-top: 6px; gap: 6px; }
+#appTimer .flt-tag{ font-size: 12px; font-weight: 700; color: var(--good); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#appTimer #tFltCancel{ font-size: 12px; padding: 4px 10px; background: var(--panel2); color: var(--bad); }
+#appTimer .flt-tbox{ display: grid; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+#appTimer .flt-tgrid{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#appTimer .flt-tgrid .st-f{ font-size: 13px; }
+#appTimer .flt-tgrid select, #appTimer .flt-tgrid input[type="text"]{ min-height: 38px; padding: 7px 10px; font-size: 13px; }
+#appTimer .dnf-sum{ background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin: 8px 0; font-size: 13px; line-height: 1.45; }
+#appTimer .dnf-sum b{ color: var(--bad); }
+#appTimer #dnfdlg{ width: min(94vw, 480px); max-height: 90dvh; overflow: auto; }
+#appTimer .dnf-sec{ display: grid; gap: 6px; margin: 10px 0; font-size: 13px; }
+#appTimer .dnf-tags{ display: flex; flex-wrap: wrap; gap: 6px; }
+#appTimer .dnf-tags button{ padding: 5px 10px; font-size: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--dim); }
+#appTimer .dnf-tags button.on{ background: var(--bad); color: #fff; border-color: var(--bad); }
+#appTimer .dnf-mode button{ padding: 6px 6px; font-size: 12px; background: transparent; color: var(--dim); flex: 1; }
+#appTimer .dnf-mode button.on{ background: var(--ink); color: var(--bg); }
+#appTimer .dnf-pieces{ display: flex; flex-wrap: wrap; gap: 5px; }
+#appTimer .dnf-pieces button{ padding: 5px 8px; font-size: 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); min-width: 44px; }
+#appTimer .dnf-pieces button.hit{ border-color: var(--bad); color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--bg)); }
+#appTimer .dnf-pieces button.sel{ border-color: var(--gold); color: var(--gold); }
+#appTimer .dnf-mvrow{ display: flex; gap: 6px; align-items: center; }
+#appTimer .dnf-mvrow input{ flex: 1; margin: 0 !important; font-size: 13px; padding: 7px 10px; }
+#appTimer .dnf-mvrow button{ padding: 7px 12px; font-size: 12.5px; flex: none; }
+#appTimer .dnf-preview{ background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; font-size: 13px; line-height: 1.45; }
+#appTimer .dnf-preview b{ color: var(--gold); }
+#appTimer .dnf-bar-row{ display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; margin: 6px 0; font-size: 13px; }
+#appTimer .dnf-bar{ grid-column: 1/-1; height: 6px; border-radius: 999px; background: var(--panel2); overflow: hidden; }
+#appTimer .dnf-bar > i{ display: block; height: 100%; background: var(--bad); border-radius: 999px; }
+#appTimer .dnf-pairs{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+#appTimer .dnf-pairs span{ font: 700 12px ui-monospace, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; color: var(--gold); }
+#appTimer .sc-badge{ font-size: 12px; font-weight: 700; color: var(--gold); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+#appTimer .sc-tel{ background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; margin: 8px 0; font-size: 13px; display: grid; gap: 6px; min-width: 0; max-width: 100%; overflow-x: hidden; }
+#appTimer .sc-tel > *{ min-width: 0; }
+#appTimer .sc-tel-grid{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: center; }
+#appTimer .sc-tel-grid div{ background: var(--panel); border-radius: 9px; padding: 5px 4px; min-width: 0; }
+#appTimer .sc-tel-grid b{ display: block; font-size: 13.5px; color: var(--good); overflow-wrap: anywhere; }
+#appTimer .sc-tel-grid small{ font-size: 10.5px; color: var(--dim); }
+#appTimer .sc-tl{ width: 100%; height: 34px; display: block; }
+#appTimer #scReplay{ font-size: 13px; padding: 7px 12px; background: var(--panel2); justify-self: start; }
+#appTimer .seg-wrap{flex-wrap:wrap;gap:4px}
+#appTimer .seg-wrap button{flex:1 1 30%;min-width:0;padding-left:6px;padding-right:6px;font-size:12px}
+#appTimer .dmg-box{margin-top:10px;padding:10px;border:1px solid var(--bd,rgba(255,255,255,.14));border-radius:12px;display:grid;gap:8px;background:rgba(255,160,64,.06)}
+#appTimer .dmg-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+#appTimer .dmg-list{display:grid;gap:6px}
+#appTimer .dmg-item{display:grid;gap:6px;padding:8px;border:1px solid var(--bd,rgba(255,255,255,.1));border-radius:10px;font-size:12px}
+#appTimer .dmg-item .row{display:flex;flex-wrap:wrap;gap:6px}
+#appTimer .dmg-item button{font-size:11.5px;padding:5px 8px}
+#appTimer .flt-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#appTimer .flt-chip{font-size:11.5px;padding:5px 9px;border-radius:999px;border:1px solid var(--bd,rgba(255,255,255,.16));background:transparent;color:inherit;cursor:pointer;font-weight:600}
+#appTimer .flt-chip.on{background:var(--good,#5df0b4);color:#0b1015;border-color:var(--good,#5df0b4)}
+#appTimer .weak-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+#appTimer .weak-hd button{font-size:12px;padding:6px 10px;border-radius:999px;font-weight:700;background:var(--good,#5df0b4);color:#0b1015;border:0}
+#appTimer .weak-list{display:grid;gap:6px}
+#appTimer .weak-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12px}
+#appTimer .wk-k{font-family:ui-monospace,monospace;font-size:13px;text-align:center;padding:3px 4px;border-radius:6px;background:rgba(128,128,128,.16)}
+#appTimer .wk-bar{height:8px;border-radius:999px;background:rgba(128,128,128,.18);overflow:hidden}
+#appTimer .wk-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f5c84b,#ff737d)}
+#appTimer .wk-b{display:flex;flex-wrap:wrap;gap:4px}
+#appTimer .wb{font-size:10.5px;padding:2px 6px;border-radius:999px;font-weight:700}
+#appTimer .wb-dnf{background:rgba(255,115,125,.18);color:#ff737d}
+#appTimer .wb-p{background:rgba(245,200,75,.18);color:#f5c84b}
+#appTimer .wb-d{background:rgba(110,181,255,.18);color:#6eb5ff}
+#appTimer .wb-lp{background:rgba(93,240,180,.16);color:var(--good,#5df0b4);max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-theme="oled"] #appTimer{--bg:#000;--panel:#0b0d11;--card:#0b0d11;--bd:rgba(255,255,255,.12);color-scheme:dark}
+[data-accent="cyan"] #appTimer{--good:#38bdf8}
+[data-theme="light"][data-accent="cyan"] #appTimer{--good:#0284c7}
+[data-accent="amber"] #appTimer{--good:#f5c84b}
+[data-theme="light"][data-accent="amber"] #appTimer{--good:#b45309}
+[data-accent="coral"] #appTimer{--good:#ff737d}
+[data-theme="light"][data-accent="coral"] #appTimer{--good:#e11d48}
+[data-accent="violet"] #appTimer{--good:#a78bfa}
+[data-theme="light"][data-accent="violet"] #appTimer{--good:#7c3aed}
+#appTimer .acc-swatches{display:flex;flex-wrap:wrap;gap:6px}
+#appTimer .acc-swatches button{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--bd,rgba(255,255,255,.16));background:transparent;color:inherit}
+#appTimer .acc-swatches button::before{content:"";width:11px;height:11px;border-radius:999px;background:var(--sw)}
+#appTimer .acc-swatches button.on{border-color:var(--sw);background:rgba(128,128,128,.16)}
+#appTimer .sc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px;margin-bottom:8px}
+#appTimer .sc-kpis > div{padding:7px 5px;border-radius:10px;background:rgba(128,128,128,.1);text-align:center}
+#appTimer .sc-kpis small{display:block;font-size:10px;opacity:.72}
+#appTimer .sc-kpis b{font-size:13px}
+#appTimer #scChart, #appTimer #accChart{width:100%;height:auto;display:block;touch-action:none}
+#appTimer .sc-bars{display:grid;gap:10px;margin-top:8px}
+#appTimer .sc-rlab{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;font-weight:600}
+#appTimer .sc-rbar{display:flex;height:9px;border-radius:999px;overflow:hidden;background:rgba(128,128,128,.16)}
+#appTimer .sc-rbar .r-m{background:#6eb5ff}
+#appTimer .sc-rbar .r-e{background:var(--good,#5df0b4)}
+#appTimer .sc-pdist small{display:block;font-size:11px;opacity:.75;margin-bottom:5px;font-weight:600}
+#appTimer .sc-pgrid, #appTimer .fat-list{display:grid;gap:5px}
+#appTimer .sc-pgrid > div{display:grid;grid-template-columns:38px minmax(0,1fr) 26px;align-items:center;gap:8px;font-size:11.5px}
+#appTimer .fat-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11.5px}
+#appTimer .lp-mbar{height:8px;border-radius:999px;background:rgba(128,128,128,.18);overflow:hidden}
+#appTimer .lp-mbar i{display:block;height:100%;border-radius:999px;background:var(--good,#5df0b4)}
+#appTimer .sg-ok{color:var(--good,#5df0b4);opacity:.7}
+#appTimer .sg-cur{padding:1px 6px;border-radius:6px;background:var(--good,#5df0b4);color:#07120e;font-weight:900}
+#appTimer .sg-rem{opacity:.9}
+#appTimer .sg-done{color:var(--good,#5df0b4);font-weight:800;font-size:.9em}
+#appTimer .sg-raw{font-size:.75em;opacity:.65;margin-top:2px}
+#appTimer .sg-err{margin-top:4px;font-size:.78em;color:#ff737d;font-weight:700}
+#appTimer .sc-style-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px;font-size:11.5px}
+#appTimer .sc-pill{padding:2px 8px;border-radius:999px;font-weight:800;font-size:11px;letter-spacing:.04em}
+#appTimer .sc-st-cfop{background:rgba(110,181,255,.2);color:#6eb5ff}
+#appTimer .sc-st-3bld{background:rgba(93,240,180,.2);color:var(--good,#5df0b4)}
+#appTimer #d2.on{background:color-mix(in srgb,var(--gold) 22%,var(--panel));border-color:var(--gold);color:var(--gold)}
+#appTimer #dd.on{background:color-mix(in srgb,var(--bad) 22%,var(--panel));border-color:var(--bad);color:var(--bad)}
+#appTimer button.sc-badge{cursor:pointer;line-height:1.2}
+#appTimer button.sc-badge:hover{border-color:var(--gold)}
+#appTimer #scStatus.sc-on{color:var(--good);font-weight:600}
+#appTimer #scStatus.sc-err{color:var(--bad);font-weight:600}
+#appTimer #v0{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#appTimer #v0 input, #appTimer #v0 textarea{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+#appTimer #v0 #net, #appTimer #v0 #right, #appTimer #v0 #last5{touch-action:none;cursor:pointer}
+#appTimer #v0 #last5 button{touch-action:manipulation}
+#appTimer #sesQuick{min-height:36px;padding:6px 10px;font-size:13px;border-radius:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line);max-width:130px}
+#appTimer #scQuickBtn{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+#appTimer #scQuickBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#appTimer .s-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.03em;vertical-align:middle}
+#appTimer .s-tag-cfop{background:rgba(110,181,255,.2);color:#6eb5ff}
+#appTimer .s-tag-3bld{background:rgba(93,240,180,.2);color:var(--good,#5df0b4)}
+#appTimer .sc-tbl-wrap{width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#appTimer .sc-ph-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin:2px 0}
+#appTimer .sc-ph-tbl th, #appTimer .sc-ph-tbl td{padding:4px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+#appTimer .sc-ph-tbl th:first-child, #appTimer .sc-ph-tbl td:first-child{text-align:left;font-weight:700;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+#appTimer .sc-ph-tbl th{color:var(--dim);font-size:10.5px;font-weight:600}
+#appTimer .sc-ph-tbl tr.ph-c td:first-child{color:#38bdf8}
+#appTimer .sc-ph-tbl tr.ph-f td:first-child{color:var(--good,#5df0b4)}
+#appTimer .sc-ph-tbl tr.ph-o td:first-child{color:#f5c84b}
+#appTimer .sc-ph-tbl tr.ph-p td:first-child{color:#a78bfa}
+#appTimer .sc-mix{font-size:11.5px;color:var(--dim)}
+#appTimer .sc-ph-tbl tr.ph-sub td{font-size:11px;opacity:.92;padding-top:3px;padding-bottom:3px}
+#appTimer .sc-ph-tbl tr.ph-sub td:first-child{padding-left:14px;font-weight:600}
+#appTimer .sc-ph-tbl tr.ph-xc td:first-child, #appTimer .sc-ph-tbl tr.ph-ms td:first-child{font-weight:800}
+#appTimer .sc-gap-hi{color:var(--bad);font-weight:700}
+#appTimer .sc-mstep{display:grid;gap:3px;font-size:11.5px;color:var(--dim);background:var(--panel);border-radius:9px;padding:7px 9px}
+#appTimer .sc-mstep b{color:var(--ink)}
+#appTimer .sc-pbs{display:flex;flex-wrap:wrap;gap:5px}
+#appTimer .sc-pbs span{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--gold) 20%,var(--panel));color:var(--gold)}
+#appTimer .sc-d-ok{color:var(--good);font-weight:700;font-size:10px}
+#appTimer .sc-d-hi{color:var(--bad);font-weight:700;font-size:10px}
+#appTimer .sc-pbar-wrap{display:grid;gap:4px}
+#appTimer .sc-pbar{display:flex;height:9px;border-radius:999px;overflow:hidden;background:var(--panel2)}
+#appTimer .sc-pbar-leg{display:flex;flex-wrap:wrap;gap:8px;font-size:10.5px;color:var(--dim)}
+#appTimer .sc-tl-tall{height:44px}
+#appTimer .sc-recon{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 9px}
+#appTimer .sc-recon summary{cursor:pointer;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+#appTimer .sc-recon summary small{font-weight:400;color:var(--dim);font-size:11px}
+#appTimer #scReconPre{margin:6px 0 0;padding:8px;border-radius:8px;background:var(--bg);font:11px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .15s}
+#appTimer #scReconPre.lp{background:color-mix(in srgb,var(--good) 16%,var(--bg))}
+#appTimer .st-sec-seg{flex:none}
+#appTimer .st-sec-seg button{padding:5px 10px;font-size:12px}
+#appTimer .st-sector{display:grid;gap:10px;margin-top:4px;padding-top:10px;border-top:1px solid var(--line);min-width:0}
+#appTimer .st-sector > .sc, #appTimer .stats-table-wrap, #appTimer .coach-item{min-width:0}
+#appTimer .coach-hd, #appTimer .coach-d{overflow-wrap:anywhere}
+#appTimer .st-sector-hd{display:flex;align-items:center;gap:8px;padding:0 2px}
+#appTimer .st-sector-hd strong{font-size:15px}
+#appTimer .st-sector-hd small{margin-left:auto;color:var(--dim);font-size:12px}
+#appTimer .sc-sub-hd{font-size:11.5px;font-weight:700;color:var(--dim);margin:8px 0 4px}
+#appTimer .sc-bld-tr{width:100%;height:auto;display:block}
+#appTimer .coach-list{display:grid;gap:8px}
+#appTimer .coach-item{padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--line);display:grid;gap:3px}
+#appTimer .coach-warn{border-left-color:var(--bad)}
+#appTimer .coach-focus{border-left-color:var(--gold)}
+#appTimer .coach-good{border-left-color:var(--good)}
+#appTimer .coach-hd{font-size:12.5px;line-height:1.3}
+#appTimer .coach-warn .coach-hd{color:var(--bad)}
+#appTimer .coach-focus .coach-hd{color:var(--gold)}
+#appTimer .coach-good .coach-hd{color:var(--good)}
+#appTimer .coach-d{font-size:12px;color:var(--dim);line-height:1.4}
+#appTimer .sc-sync-q{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:transparent;color:var(--dim);border:1px solid var(--line);opacity:.55;transition:opacity .15s,border-color .15s,color .15s}
+#appTimer .sc-sync-q:hover, #appTimer .sc-sync-q:active{opacity:1;color:var(--good);border-color:var(--good)}
+#appTimer .dlg-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+#appTimer .dlg-hd h2{margin:0;line-height:1.15}
+#appTimer .dlg-x{width:32px;height:32px;padding:0;border-radius:50%;background:var(--panel2);color:var(--dim);font-size:19px;font-weight:600;line-height:1;display:grid;place-items:center;flex:none;border:1px solid var(--line)}
+#appTimer .dlg-x:hover, #appTimer .dlg-x:active{color:var(--ink);border-color:var(--border)}
+#appTimer .dlg-acts{margin-top:8px;gap:6px;justify-content:flex-end}
+#appTimer .dlg-acts button{padding:6px 11px;font-size:12px;font-weight:600;background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:999px}
+#appTimer .dlg-acts button:hover{color:var(--ink);border-color:var(--border)}
+#appTimer .dlg-acts #del:hover{color:var(--bad);border-color:var(--bad)}
+#appTimer .dlg-acts #close{color:var(--ink);background:var(--panel2)}
+#appTimer .sg-fix{margin-left:6px;padding:2px 8px;font-size:11px;font-weight:700;border-radius:999px;background:var(--panel2);color:var(--ink);border:1px solid var(--border);vertical-align:middle}
+#appTimer{
+        padding-top: 0 !important;
       }
-
-      /* ===== 3BLD Scramble filter in Timer ===== */
-      .flt-pill-row { margin-top: 6px; gap: 6px; }
-      .flt-tag { font-size: 12px; font-weight: 700; color: var(--good); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      #tFltCancel { font-size: 12px; padding: 4px 10px; background: var(--panel2); color: var(--bad); }
-      .flt-tbox { display: grid; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
-      .flt-tgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-      .flt-tgrid .st-f { font-size: 13px; }
-      .flt-tgrid select, .flt-tgrid input[type="text"] { min-height: 38px; padding: 7px 10px; font-size: 13px; }
-
-      /* ===== DNF Forensics ===== */
-      .dnf-sum { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; margin: 8px 0; font-size: 13px; line-height: 1.45; }
-      .dnf-sum b { color: var(--bad); }
-      #dnfdlg { width: min(94vw, 480px); max-height: 90dvh; overflow: auto; }
-      .dnf-sec { display: grid; gap: 6px; margin: 10px 0; font-size: 13px; }
-      .dnf-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-      .dnf-tags button { padding: 5px 10px; font-size: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--dim); }
-      .dnf-tags button.on { background: var(--bad); color: #fff; border-color: var(--bad); }
-      .dnf-mode button { padding: 6px 6px; font-size: 12px; background: transparent; color: var(--dim); flex: 1; }
-      .dnf-mode button.on { background: var(--ink); color: var(--bg); }
-      .dnf-pieces { display: flex; flex-wrap: wrap; gap: 5px; }
-      .dnf-pieces button { padding: 5px 8px; font-size: 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: var(--ink); min-width: 44px; }
-      .dnf-pieces button.hit { border-color: var(--bad); color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--bg)); }
-      .dnf-pieces button.sel { border-color: var(--gold); color: var(--gold); }
-      .dnf-mvrow { display: flex; gap: 6px; align-items: center; }
-      .dnf-mvrow input { flex: 1; margin: 0 !important; font-size: 13px; padding: 7px 10px; }
-      .dnf-mvrow button { padding: 7px 12px; font-size: 12.5px; flex: none; }
-      .dnf-preview { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; font-size: 13px; line-height: 1.45; }
-      .dnf-preview b { color: var(--gold); }
-      .dnf-bar-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; margin: 6px 0; font-size: 13px; }
-      .dnf-bar { grid-column: 1/-1; height: 6px; border-radius: 999px; background: var(--panel2); overflow: hidden; }
-      .dnf-bar > i { display: block; height: 100%; background: var(--bad); border-radius: 999px; }
-      .dnf-pairs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-      .dnf-pairs span { font: 700 12px ui-monospace, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; color: var(--gold); }
-
-      /* ===== Smart-Cube Telemetry ===== */
-      .sc-badge { font-size: 12px; font-weight: 700; color: var(--gold); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
-      .sc-tel { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; margin: 8px 0; font-size: 13px; display: grid; gap: 6px; min-width: 0; max-width: 100%; overflow-x: hidden; }
-      .sc-tel > * { min-width: 0; }
-      .sc-tel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: center; }
-      .sc-tel-grid div { background: var(--panel); border-radius: 9px; padding: 5px 4px; min-width: 0; }
-      .sc-tel-grid b { display: block; font-size: 13.5px; color: var(--good); overflow-wrap: anywhere; }
-      .sc-tel-grid small { font-size: 10.5px; color: var(--dim); }
-      .sc-tl { width: 100%; height: 34px; display: block; }
-      #scReplay { font-size: 13px; padding: 7px 12px; background: var(--panel2); justify-self: start; }
-
-.seg-wrap{flex-wrap:wrap;gap:4px}
-.seg-wrap button{flex:1 1 30%;min-width:0;padding-left:6px;padding-right:6px;font-size:12px}
-.dmg-box{margin-top:10px;padding:10px;border:1px solid var(--bd,rgba(255,255,255,.14));border-radius:12px;display:grid;gap:8px;background:rgba(255,160,64,.06)}
-.dmg-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
-.dmg-list{display:grid;gap:6px}
-.dmg-item{display:grid;gap:6px;padding:8px;border:1px solid var(--bd,rgba(255,255,255,.1));border-radius:10px;font-size:12px}
-.dmg-item .row{display:flex;flex-wrap:wrap;gap:6px}
-.dmg-item button{font-size:11.5px;padding:5px 8px}
-
-.flt-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.flt-chip{font-size:11.5px;padding:5px 9px;border-radius:999px;border:1px solid var(--bd,rgba(255,255,255,.16));background:transparent;color:inherit;cursor:pointer;font-weight:600}
-.flt-chip.on{background:var(--good,#5df0b4);color:#0b1015;border-color:var(--good,#5df0b4)}
-
-.weak-hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
-.weak-hd button{font-size:12px;padding:6px 10px;border-radius:999px;font-weight:700;background:var(--good,#5df0b4);color:#0b1015;border:0}
-.weak-list{display:grid;gap:6px}
-.weak-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:12px}
-.wk-k{font-family:ui-monospace,monospace;font-size:13px;text-align:center;padding:3px 4px;border-radius:6px;background:rgba(128,128,128,.16)}
-.wk-bar{height:8px;border-radius:999px;background:rgba(128,128,128,.18);overflow:hidden}
-.wk-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f5c84b,#ff737d)}
-.wk-b{display:flex;flex-wrap:wrap;gap:4px}
-.wb{font-size:10.5px;padding:2px 6px;border-radius:999px;font-weight:700}
-.wb-dnf{background:rgba(255,115,125,.18);color:#ff737d}
-.wb-p{background:rgba(245,200,75,.18);color:#f5c84b}
-.wb-d{background:rgba(110,181,255,.18);color:#6eb5ff}
-
-.wb-lp{background:rgba(93,240,180,.16);color:var(--good,#5df0b4);max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-/* OLED True-Black & Custom Accent */
-[data-theme="oled"]{--bg:#000;--panel:#0b0d11;--card:#0b0d11;--bd:rgba(255,255,255,.12);color-scheme:dark}
-[data-accent="cyan"]{--good:#38bdf8}[data-theme="light"][data-accent="cyan"]{--good:#0284c7}
-[data-accent="amber"]{--good:#f5c84b}[data-theme="light"][data-accent="amber"]{--good:#b45309}
-[data-accent="coral"]{--good:#ff737d}[data-theme="light"][data-accent="coral"]{--good:#e11d48}
-[data-accent="violet"]{--good:#a78bfa}[data-theme="light"][data-accent="violet"]{--good:#7c3aed}
-.acc-swatches{display:flex;flex-wrap:wrap;gap:6px}
-.acc-swatches button{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--bd,rgba(255,255,255,.16));background:transparent;color:inherit}
-.acc-swatches button::before{content:"";width:11px;height:11px;border-radius:999px;background:var(--sw)}
-.acc-swatches button.on{border-color:var(--sw);background:rgba(128,128,128,.16)}
-/* Smart-Cube & Session Analytics */
-.sc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px;margin-bottom:8px}
-.sc-kpis > div{padding:7px 5px;border-radius:10px;background:rgba(128,128,128,.1);text-align:center}
-.sc-kpis small{display:block;font-size:10px;opacity:.72}
-.sc-kpis b{font-size:13px}
-#scChart,#accChart{width:100%;height:auto;display:block;touch-action:none}
-.sc-bars{display:grid;gap:10px;margin-top:8px}
-.sc-rlab{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:4px;font-weight:600}
-.sc-rbar{display:flex;height:9px;border-radius:999px;overflow:hidden;background:rgba(128,128,128,.16)}
-.sc-rbar .r-m{background:#6eb5ff}.sc-rbar .r-e{background:var(--good,#5df0b4)}
-.sc-pdist small{display:block;font-size:11px;opacity:.75;margin-bottom:5px;font-weight:600}
-.sc-pgrid,.fat-list{display:grid;gap:5px}
-.sc-pgrid > div{display:grid;grid-template-columns:38px minmax(0,1fr) 26px;align-items:center;gap:8px;font-size:11.5px}
-.fat-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:11.5px}
-.lp-mbar{height:8px;border-radius:999px;background:rgba(128,128,128,.18);overflow:hidden}
-.lp-mbar i{display:block;height:100%;border-radius:999px;background:var(--good,#5df0b4)}
-
-.sg-ok{color:var(--good,#5df0b4);opacity:.7}
-.sg-cur{padding:1px 6px;border-radius:6px;background:var(--good,#5df0b4);color:#07120e;font-weight:900}
-.sg-rem{opacity:.9}
-.sg-done{color:var(--good,#5df0b4);font-weight:800;font-size:.9em}
-.sg-raw{font-size:.75em;opacity:.65;margin-top:2px}
-.sg-err{margin-top:4px;font-size:.78em;color:#ff737d;font-weight:700}
-.sc-style-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px;font-size:11.5px}
-.sc-pill{padding:2px 8px;border-radius:999px;font-weight:800;font-size:11px;letter-spacing:.04em}
-.sc-st-cfop{background:rgba(110,181,255,.2);color:#6eb5ff}
-.sc-st-3bld{background:rgba(93,240,180,.2);color:var(--good,#5df0b4)}
-
-/* Penalty active highlights in Solve Details + Smart-Cube status polish */
-#d2.on{background:color-mix(in srgb,var(--gold) 22%,var(--panel));border-color:var(--gold);color:var(--gold)}
-#dd.on{background:color-mix(in srgb,var(--bad) 22%,var(--panel));border-color:var(--bad);color:var(--bad)}
-button.sc-badge{cursor:pointer;line-height:1.2}
-button.sc-badge:hover{border-color:var(--gold)}
-#scStatus.sc-on{color:var(--good);font-weight:600}
-#scStatus.sc-err{color:var(--bad);font-weight:600}
-
-/* Seamless mobile timer touch surface: prevent text selection & OS copy/translate popups */
-#v0{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#v0 input,#v0 textarea{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
-#v0 #net,#v0 #right,#v0 #last5{touch-action:none;cursor:pointer}
-#v0 #last5 button{touch-action:manipulation}
-
-/* Quick session switcher in Solves header & Bluetooth shortcut button */
-#sesQuick{min-height:36px;padding:6px 10px;font-size:13px;border-radius:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line);max-width:130px}
-#scQuickBtn{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
-#scQuickBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-/* CFOP / 3BLD tag pills on Solves list items */
-.s-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.03em;vertical-align:middle}
-.s-tag-cfop{background:rgba(110,181,255,.2);color:#6eb5ff}
-.s-tag-3bld{background:rgba(93,240,180,.2);color:var(--good,#5df0b4)}
-
-/* After-solve per-phase breakdown & move mix */
-.sc-tbl-wrap{width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.sc-ph-tbl{width:100%;border-collapse:collapse;font-size:11.5px;margin:2px 0}
-.sc-ph-tbl th,.sc-ph-tbl td{padding:4px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-.sc-ph-tbl th:first-child,.sc-ph-tbl td:first-child{text-align:left;font-weight:700;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
-.sc-ph-tbl th{color:var(--dim);font-size:10.5px;font-weight:600}
-.sc-ph-tbl tr.ph-c td:first-child{color:#38bdf8}
-.sc-ph-tbl tr.ph-f td:first-child{color:var(--good,#5df0b4)}
-.sc-ph-tbl tr.ph-o td:first-child{color:#f5c84b}
-.sc-ph-tbl tr.ph-p td:first-child{color:#a78bfa}
-.sc-mix{font-size:11.5px;color:var(--dim)}
-
-.sc-ph-tbl tr.ph-sub td{font-size:11px;opacity:.92;padding-top:3px;padding-bottom:3px}
-.sc-ph-tbl tr.ph-sub td:first-child{padding-left:14px;font-weight:600}
-.sc-ph-tbl tr.ph-xc td:first-child,.sc-ph-tbl tr.ph-ms td:first-child{font-weight:800}
-
-.sc-gap-hi{color:var(--bad);font-weight:700}
-.sc-mstep{display:grid;gap:3px;font-size:11.5px;color:var(--dim);background:var(--panel);border-radius:9px;padding:7px 9px}
-.sc-mstep b{color:var(--ink)}
-
-/* Pro after-solve analytics: stacked phase bar, deltas, PB chips, TPS sparkline & long-press reconstruction */
-.sc-pbs{display:flex;flex-wrap:wrap;gap:5px}
-.sc-pbs span{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--gold) 20%,var(--panel));color:var(--gold)}
-.sc-d-ok{color:var(--good);font-weight:700;font-size:10px}
-.sc-d-hi{color:var(--bad);font-weight:700;font-size:10px}
-.sc-pbar-wrap{display:grid;gap:4px}
-.sc-pbar{display:flex;height:9px;border-radius:999px;overflow:hidden;background:var(--panel2)}
-.sc-pbar-leg{display:flex;flex-wrap:wrap;gap:8px;font-size:10.5px;color:var(--dim)}
-.sc-tl-tall{height:44px}
-.sc-recon{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 9px}
-.sc-recon summary{cursor:pointer;font-size:12px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.sc-recon summary small{font-weight:400;color:var(--dim);font-size:11px}
-#scReconPre{margin:6px 0 0;padding:8px;border-radius:8px;background:var(--bg);font:11px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .15s}
-#scReconPre.lp{background:color-mix(in srgb,var(--good) 16%,var(--bg))}
-
-/* Dedicated CFOP & 3BLD Statistics Sectors */
-.st-sec-seg{flex:none}
-.st-sec-seg button{padding:5px 10px;font-size:12px}
-.st-sector{display:grid;gap:10px;margin-top:4px;padding-top:10px;border-top:1px solid var(--line);min-width:0}
-.st-sector > .sc,.stats-table-wrap,.coach-item{min-width:0}
-.coach-hd,.coach-d{overflow-wrap:anywhere}
-.st-sector-hd{display:flex;align-items:center;gap:8px;padding:0 2px}
-.st-sector-hd strong{font-size:15px}
-.st-sector-hd small{margin-left:auto;color:var(--dim);font-size:12px}
-
-.sc-sub-hd{font-size:11.5px;font-weight:700;color:var(--dim);margin:8px 0 4px}
-.sc-bld-tr{width:100%;height:auto;display:block}
-
-/* Offline Coaching Insights Cards */
-.coach-list{display:grid;gap:8px}
-.coach-item{padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--line);display:grid;gap:3px}
-.coach-warn{border-left-color:var(--bad)}
-.coach-focus{border-left-color:var(--gold)}
-.coach-good{border-left-color:var(--good)}
-.coach-hd{font-size:12.5px;line-height:1.3}
-.coach-warn .coach-hd{color:var(--bad)}
-.coach-focus .coach-hd{color:var(--gold)}
-.coach-good .coach-hd{color:var(--good)}
-.coach-d{font-size:12px;color:var(--dim);line-height:1.4}
-
-/* Subtle Sync Solved button next to Smart Cube badge */
-.sc-sync-q{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:transparent;color:var(--dim);border:1px solid var(--line);opacity:.55;transition:opacity .15s,border-color .15s,color .15s}
-.sc-sync-q:hover,.sc-sync-q:active{opacity:1;color:var(--good);border-color:var(--good)}
-
-/* Solve Details modal header close X & subtle bottom action bar */
-.dlg-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
-.dlg-hd h2{margin:0;line-height:1.15}
-.dlg-x{width:32px;height:32px;padding:0;border-radius:50%;background:var(--panel2);color:var(--dim);font-size:19px;font-weight:600;line-height:1;display:grid;place-items:center;flex:none;border:1px solid var(--line)}
-.dlg-x:hover,.dlg-x:active{color:var(--ink);border-color:var(--border)}
-.dlg-acts{margin-top:8px;gap:6px;justify-content:flex-end}
-.dlg-acts button{padding:6px 11px;font-size:12px;font-weight:600;background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:999px}
-.dlg-acts button:hover{color:var(--ink);border-color:var(--border)}
-.dlg-acts #del:hover{color:var(--bad);border-color:var(--bad)}
-.dlg-acts #close{color:var(--ink);background:var(--panel2)}
-
-/* Inline scramble recovery action */
-.sg-fix{margin-left:6px;padding:2px 8px;font-size:11px;font-weight:700;border-radius:999px;background:var(--panel2);color:var(--ink);border:1px solid var(--border);vertical-align:middle}
-
-:root{padding-top:0!important}header{display:none!important}
-@media (max-width:340px){#qst button{font-size:10.5px!important;padding-left:0!important;padding-right:0!important;letter-spacing:0!important}}
+#appTimer header{
+        display: none !important;
+      }
+@media (max-width:340px){
+#appTimer #qst button{font-size:10.5px!important;padding-left:0!important;padding-right:0!important;letter-spacing:0!important}
+}

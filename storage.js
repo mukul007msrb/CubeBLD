@@ -26,4 +26,4 @@ function upgradeData(d, raw) {
   d.v = DATA_VERSION;
   return d;
 }
-export { Store };
+export { Store, DATA_VERSION, upgradeData };
