@@ -1,8 +1,8 @@
-import { Store } from "./storage.js";
-import { TN } from "./scramble.js";
-import { initTimer } from "./timer-main.js";
-import { initSolver } from "./solver-main.js";
-import { installErrorTrap, recordBootError, runSelfCheck, runSelfCheckAsync, bindDiagnosticsUI } from "./diagnostics.js";
+import { Store } from "./storage.js?v=74";
+import { TN } from "./scramble.js?v=74";
+import { initTimer } from "./timer-main.js?v=74";
+import { initSolver } from "./solver-main.js?v=74";
+import { installErrorTrap, recordBootError, runSelfCheck, runSelfCheckAsync, bindDiagnosticsUI } from "./diagnostics.js?v=74";
 
 installErrorTrap();
 window.runSelfCheck = runSelfCheck;
@@ -184,8 +184,35 @@ function addSendBtn(k, sel, text) {
 }
 
 /* Direct unified boot with fail-safe isolation — zero iframes! */
-try { APIs.t = initTimer(F.t); } catch (e) { recordBootError("Timer boot", e); }
-try { APIs.b = initSolver(F.b); } catch (e) { recordBootError("Solver boot", e); }
+const bootErrs = [];
+try { APIs.t = initTimer(F.t); } catch (e) { bootErrs.push("Timer: " + (e && e.message ? e.message : String(e))); recordBootError("Timer boot", e); }
+try { APIs.b = initSolver(F.b); } catch (e) { bootErrs.push("Solver: " + (e && e.message ? e.message : String(e))); recordBootError("Solver boot", e); }
+if (bootErrs.length) {
+  const b = document.createElement("div");
+  b.id = "bootRecoveryBar";
+  b.style.cssText = "position:fixed;top:8px;left:8px;right:8px;z-index:99999;background:#1c1113;color:#ffd7d9;border:1px solid #ff5c6c;border-radius:12px;padding:12px 14px;font:13px/1.4 system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.55)";
+  const msg = document.createElement("div");
+  msg.textContent = "Startup issue (" + bootErrs.join(" | ") + "). If you just updated, tap Clear Cache & Reload.";
+  const act = document.createElement("button");
+  act.type = "button";
+  act.textContent = "Clear Cache & Reload";
+  act.style.cssText = "flex:none;background:#ff5c6c;color:#0b0b0e;border:0;border-radius:8px;padding:8px 12px;font:600 12px/1 system-ui,sans-serif;cursor:pointer";
+  act.onclick = async () => {
+    try {
+      if ("caches" in window) {
+        const ks = await caches.keys();
+        await Promise.all(ks.map((k) => caches.delete(k)));
+      }
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+    } catch {}
+    location.reload();
+  };
+  b.append(msg, act);
+  document.body.append(b);
+}
 ready = true;
 bindDiagnosticsUI();
 
@@ -236,7 +263,8 @@ $("pwaReload").addEventListener("click", () => {
 });
 $("pwaClose").addEventListener("click", () => { $("pwaUpd").hidden = true; });
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js").then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=74").then((reg) => {
+    try { reg.update(); } catch {}
     pwaReg = reg;
     if (reg.waiting) window.showPwaUpdate();
     reg.addEventListener("updatefound", () => {

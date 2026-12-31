@@ -109,11 +109,9 @@ export function createGuidedPractice(deps) {
           function formatStepMoves(list) {
             if (!list.length) return "";
             try {
-              if (window.document && parent.document.getElementById("t")) {
-                const tw = parent.document.getElementById("t").contentWindow;
-                if (tw && tw.SmartCube && tw.SmartCube.coalesceSlices) {
-                  return tw.SmartCube.coalesceSlices(list).map((x) => x.m).join(" ");
-                }
+              const sc = window.getSmartCube && window.getSmartCube();
+              if (sc && sc.coalesceSlices) {
+                return sc.coalesceSlices(list).map((x) => x.m).join(" ");
               }
             } catch {}
             return list.map((x) => (typeof x === "string" ? x : x.m)).join(" ");

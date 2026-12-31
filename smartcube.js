@@ -1,4 +1,4 @@
-import { BLDFilter } from "./bld-filter.js";
+import { BLDFilter } from "./bld-filter.js?v=74";
 
 /* ===== Bluetooth Smart-Cube Telemetry ===== */
       const SmartCube = (() => {

@@ -1,11 +1,15 @@
-/* Built-in Runtime Error Trap & Live 9-Point In-App Self-Check Diagnostics */
-import { Store } from "./storage.js";
-import { BLDFilter } from "./bld-filter.js";
+/* Built-in Runtime Error Trap & Live 11-Point In-App Self-Check Diagnostics */
+import { Store } from "./storage.js?v=74";
+import { BLDFilter } from "./bld-filter.js?v=74";
 
-const APP_VER = "cubebld-esm-v72";
+const APP_VER = "cubebld-esm-v74";
 const runtimeErrors = [];
 let trapInstalled = false;
 let lastReportText = "";
+
+function escHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
 
 export function installErrorTrap() {
   if (trapInstalled || typeof window === "undefined") return;
@@ -81,6 +85,29 @@ function checkIndexedDB() {
   });
 }
 
+async function checkServiceWorkerCache() {
+  const proto = (typeof location !== "undefined" && location.protocol) || "";
+  if (proto !== "http:" && proto !== "https:") {
+    return { ok: true, detail: "Standalone local mode (no SW cache)" };
+  }
+  if (typeof caches === "undefined") {
+    return { ok: true, detail: "Cache Storage unavailable" };
+  }
+  try {
+    const keys = (await caches.keys()).filter((k) => k.startsWith("cubebld-"));
+    const stale = keys.filter((k) => k !== APP_VER);
+    if (stale.length) {
+      return { ok: false, detail: `Stale cache detected: ${stale.join(", ")} (tap Reset Cache)` };
+    }
+    if (keys.includes(APP_VER)) {
+      return { ok: true, detail: `Active cache ${APP_VER} synced` };
+    }
+    return { ok: true, detail: `Ready (${APP_VER}, caching on first load)` };
+  } catch (e) {
+    return { ok: false, detail: e.message };
+  }
+}
+
 export function runSelfCheck() {
   const checks = [];
   const add = (name, ok, detail) => checks.push({ name, ok: !!ok, detail: String(detail || "") });
@@ -112,7 +139,26 @@ export function runSelfCheck() {
   const navOk = navCount === 6 && subCount === 3;
   add("Navigation & Settings", navOk, `${navCount}/6 nav tabs, ${subCount}/3 settings sub-tabs`);
 
-  // 5. Cube Engine & Inverse Round-Trip
+  // 5. Solver UI Render & Dictionary Live State
+  const scEl = document.getElementById("sc");
+  const scM = document.getElementById("scM");
+  const cvOn = document.querySelector("#cvSw button.on");
+  const n2El = document.getElementById("n2");
+  const cuEl = document.getElementById("cu");
+  const cubeRendered = !!(n2El && (n2El.innerHTML.length > 0 || (n2El.children && n2El.children.length > 0))) || !!(cuEl && (cuEl.innerHTML.length > 0 || (cuEl.children && cuEl.children.length > 0)));
+  const lpOk = !!(globalThis.LetterPairs && globalThis.LetterPairs.VALID_SET && globalThis.LetterPairs.VALID_SET.size >= 500);
+  const trOk = !!globalThis.Trainer;
+  const solverRendered = !!(scEl && scEl.value.trim() && scM && scM.textContent.trim() && cvOn && cubeRendered && lpOk && trOk);
+  const solverMissing = [];
+  if (!scEl || !scEl.value.trim()) solverMissing.push("scramble");
+  if (!scM || !scM.textContent.trim()) solverMissing.push("method badge");
+  if (!cvOn) solverMissing.push("cube view pill");
+  if (!cubeRendered) solverMissing.push("3D/2D cube");
+  if (!lpOk) solverMissing.push("LetterPairs");
+  if (!trOk) solverMissing.push("Trainer");
+  add("Solver UI & Dictionary", solverRendered, solverRendered ? `${scM.textContent.trim()} · ${cvOn.textContent.trim()} · ${globalThis.LetterPairs.VALID_SET.size} pairs` : `Not rendered: ${solverMissing.join(", ")}`);
+
+  // 6. Cube Engine & Inverse Round-Trip
   let engOk = false, engMsg = "";
   try {
     const st = BLDFilter.run("R U R' U'", BLDFilter.ID);
@@ -122,7 +168,7 @@ export function runSelfCheck() {
   } catch (e) { engMsg = e.message; }
   add("Cube Engine", engOk, engMsg);
 
-  // 6. Real Kociemba Scrambler + Round-Trip Smoke Test (non-destructive)
+  // 7. Real Kociemba Scrambler + Round-Trip Smoke Test (non-destructive)
   let scrOk = false, scrMsg = "";
   try {
     const g = window.TN && window.TN.generate ? window.TN.generate() : null;
@@ -136,7 +182,7 @@ export function runSelfCheck() {
   } catch (e) { scrMsg = e.message; }
   add("Kociemba Scrambler", scrOk, scrMsg);
 
-  // 7. Smart Cube Crypto & Gyro Math
+  // 8. Smart Cube Crypto & Gyro Math
   let scOk = false, scMsg = "";
   try {
     const SC = window.getSmartCube && window.getSmartCube();
@@ -155,7 +201,7 @@ export function runSelfCheck() {
   } catch (e) { scMsg = e.message; }
   add("Smart Cube & Gyro", scOk, scMsg);
 
-  // 8. Local Storage Read/Write
+  // 9. Local Storage Read/Write
   let stOk = false, stMsg = "";
   try {
     Store.set("__cb_diag", "1");
@@ -171,8 +217,9 @@ export function runSelfCheck() {
 
 export async function runSelfCheckAsync() {
   const base = runSelfCheck();
-  const idb = await checkIndexedDB();
+  const [idb, sw] = await Promise.all([checkIndexedDB(), checkServiceWorkerCache()]);
   base.checks.push({ name: "IndexedDB Photos", ok: !!idb.ok, detail: idb.detail });
+  base.checks.push({ name: "Service Worker & Cache", ok: !!sw.ok, detail: sw.detail });
   base.total = base.checks.length;
   base.passed = base.checks.filter((c) => c.ok).length;
   base.ok = base.passed === base.total;
@@ -194,7 +241,7 @@ function renderReportUI(res, out) {
   out.hidden = false;
   out.innerHTML =
     `<div style="font-weight:700;margin-bottom:6px;color:${res.ok ? "#4ade80" : "#f87171"}">${res.ok ? "✓" : "⚠"} ${res.passed} / ${res.total} checks passed</div>` +
-    res.checks.map((c) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid rgba(255,255,255,.07);font-size:12px"><span>${c.ok ? "✓" : "✗"} <b>${c.name}</b></span><span style="color:#9ba3af;text-align:right;word-break:break-word">${c.detail}</span></div>`).join("");
+    res.checks.map((c) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid rgba(255,255,255,.07);font-size:12px"><span>${c.ok ? "✓" : "✗"} <b>${escHtml(c.name)}</b></span><span style="color:#9ba3af;text-align:right;word-break:break-word">${escHtml(c.detail)}</span></div>`).join("");
 }
 
 export function bindDiagnosticsUI() {
@@ -202,6 +249,7 @@ export function bindDiagnosticsUI() {
   const btn = document.getElementById("diagRun");
   const copyBtn = document.getElementById("diagCopy");
   const clrBtn = document.getElementById("diagClear");
+  const resetBtn = document.getElementById("diagResetCache");
   const out = document.getElementById("diagOut");
   if (!btn || !out) return;
   const runAndRender = async () => {
@@ -230,6 +278,22 @@ export function bindDiagnosticsUI() {
     clrBtn.addEventListener("click", async () => {
       clearRuntimeErrors();
       await runAndRender();
+    });
+  }
+  if (resetBtn) {
+    resetBtn.addEventListener("click", async () => {
+      resetBtn.textContent = "Clearing…";
+      try {
+        if ("caches" in window) {
+          const ks = await caches.keys();
+          await Promise.all(ks.map((k) => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }
+      } catch {}
+      location.reload();
     });
   }
 }

@@ -1,4 +1,4 @@
-const C = "cubebld-esm-v72";
+const C = "cubebld-esm-v74";
 const F = ["./", "bld-filter.js", "diagnostics.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "index.html", "main.js", "manifest.json", "scramble-worker.js", "scramble.js", "shared-ui.css", "smartcube.js", "solver-3d.js", "solver-guided.js", "solver-lp-data.js", "solver-main.js", "solver-pairs.js", "solver-scramble-track.js", "solver-stopwatch.js", "solver-trainer.js", "solver.css", "storage.js", "style.css", "timer-backup-io.js", "timer-coaching.js", "timer-dnf.js", "timer-main.js", "timer.css"];
 self.addEventListener("install", (e) => {
   self.skipWaiting();
@@ -16,22 +16,25 @@ self.addEventListener("activate", (e) => {
 });
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || !e.request.url.startsWith(registration.scope)) return;
-  const cached = () =>
-    caches.match(e.request, { ignoreSearch: true }).then(
+  const cachedExact = () => caches.match(e.request);
+  const cachedOffline = () =>
+    caches.match(e.request).then(
+      (m) => m || caches.match(e.request, { ignoreSearch: true })
+    ).then(
       (m) => m || (e.request.mode === "navigate" ? caches.match("index.html") : null)
     );
-  const net = fetch(e.request).then((r) => {
+  const net = fetch(e.request, { cache: "no-cache" }).then((r) => {
     if (r && r.ok) {
       const x = r.clone();
       caches.open(C).then((c) => c.put(e.request, x));
     }
     return r;
   });
-  /* Fast 2s network timeout fallback so weak mobile signal loads instantaneously from cache */
+  /* Fast 2s network timeout fallback using exact version match; loose fallback only when offline */
   const fastFallback = new Promise((resolve, reject) => {
     let settled = false;
     const t = setTimeout(() => {
-      cached().then((m) => {
+      cachedExact().then((m) => {
         if (!settled && m) { settled = true; resolve(m); }
       });
     }, 2000);
@@ -40,7 +43,7 @@ self.addEventListener("fetch", (e) => {
       () => {
         clearTimeout(t);
         if (!settled) {
-          cached().then((m) => {
+          cachedOffline().then((m) => {
             settled = true;
             if (m) resolve(m);
             else reject(new Error("offline"));
