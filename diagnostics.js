@@ -1,8 +1,8 @@
 /* Built-in Runtime Error Trap, Passive Overflow Watcher & Live 17-Point Self-Check */
-import { Store } from "./storage.js?v=79";
-import { BLDFilter } from "./bld-filter.js?v=79";
+import { Store } from "./storage.js?v=80";
+import { BLDFilter } from "./bld-filter.js?v=80";
 
-const APP_VER = "cubebld-esm-v79";
+const APP_VER = "cubebld-esm-v80";
 const runtimeErrors = [];
 const overflowLog = new Map();
 let trapInstalled = false;

@@ -2675,3 +2675,24 @@ html.in-shell #appSolver > header{
     min-width: 28px !important;
   }
 }
+
+/* ===== v80 Visual Audit Polish (24x24 full-fit matrix + Quick Fill alignment) ===== */
+#appSolver .lp-qbar {
+  align-items: end;
+}
+#appSolver .lp-mx {
+  border-spacing: 1.5px;
+}
+#appSolver .lp-mx th {
+  font-size: 8px;
+  padding: 0 1px;
+}
+#appSolver .lp-mx td {
+  width: clamp(9px, 2.75vw, 18px);
+  height: clamp(9px, 2.75vw, 18px);
+  min-width: clamp(9px, 2.75vw, 18px);
+}
+@media (max-width: 420px) {
+  #appSolver .lp-mx { border-spacing: 1px; }
+  #appSolver .lp-mx td { width: 10px; height: 10px; min-width: 10px; }
+}

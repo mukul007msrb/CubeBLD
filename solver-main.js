@@ -1,12 +1,12 @@
-import { Store } from "./storage.js?v=79";
-import { TN } from "./scramble.js?v=79";
-import { BLDFilter } from "./bld-filter.js?v=79";
-import { createLetterPairs } from "./solver-pairs.js?v=79";
-import { initStopwatch } from "./solver-stopwatch.js?v=79";
-import { createScrambleTracker } from "./solver-scramble-track.js?v=79";
-import { createGuidedPractice } from "./solver-guided.js?v=79";
-import { createSolver3D } from "./solver-3d.js?v=79";
-import { createTrainer } from "./solver-trainer.js?v=79";
+import { Store } from "./storage.js?v=80";
+import { TN } from "./scramble.js?v=80";
+import { BLDFilter } from "./bld-filter.js?v=80";
+import { createLetterPairs } from "./solver-pairs.js?v=80";
+import { initStopwatch } from "./solver-stopwatch.js?v=80";
+import { createScrambleTracker } from "./solver-scramble-track.js?v=80";
+import { createGuidedPractice } from "./solver-guided.js?v=80";
+import { createSolver3D } from "./solver-3d.js?v=80";
+import { createTrainer } from "./solver-trainer.js?v=80";
 
 export function initSolver(root = document.getElementById("appSolver") || document) {
   let SolverAPI = null;

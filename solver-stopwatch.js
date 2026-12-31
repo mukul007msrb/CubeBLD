@@ -1,4 +1,4 @@
-import { Store } from "./storage.js?v=79";
+import { Store } from "./storage.js?v=80";
 
 export function initStopwatch() {
 /* ===== BLD solve timer: on-demand pop-up stopwatch for a single solve ===== */

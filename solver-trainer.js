@@ -1,6 +1,6 @@
 /* Method-Agnostic 3BLD Training & Learning Engine (OP, M2, Adv M2, Orozco, Quiz, Audio Pacer) */
-import { Store } from "./storage.js?v=79";
-import { createLetterPairs } from "./solver-pairs.js?v=79";
+import { Store } from "./storage.js?v=80";
+import { createLetterPairs } from "./solver-pairs.js?v=80";
 
 export function createTrainer(deps) {
   const { $, esc, getST, getCUR, ADVO, COL, E, Q, ID, S, OPF, OPN, OPP, advAlg, alg, algH, at, dp, ent, expandRepeats, go, goV, inv, len, memo, olab, opK, opp, ozA, pairs, perm, rotFor, rows, run, show, verify } = deps;
@@ -666,8 +666,7 @@ export function createTrainer(deps) {
                 ).join("") +
                 "</div>";
               body =
-                `<div class="tr-bar"><div class="seg" id="qScope"><button type="button" data-s="both" class="${quizScope === "both" ? "on" : ""}">Both</button><button type="button" data-s="e" class="${quizScope === "e" ? "on" : ""}">Edges</button><button type="button" data-s="c" class="${quizScope === "c" ? "on" : ""}">Corners</button></div></div>` +
-                `<p class="note" style="margin:4px 0">Solving orientation: ${esc(olab(getST().sol))}. Tap or type the letter for the highlighted ${qCur.kind} sticker:</p>` +
+                `<p class="note" style="margin:2px 0 6px;font-size:12px">${esc(olab(getST().sol))} · Tap the highlighted ${qCur.kind} sticker:</p>` +
                 netH +
                 `<div class="tr-lgrid" id="qLetters">` +
                 letters.map((ch) => `<button type="button" data-l="${esc(ch)}">${esc(ch)}</button>`).join("") +
@@ -680,24 +679,25 @@ export function createTrainer(deps) {
             }
 
             root.innerHTML =
-              `<div class="seg" id="qModeBar" style="margin-bottom:8px"><button type="button" data-qm="sticker" class="${quizMode === "sticker" ? "on" : ""}">Sticker Flashcards</button><button type="button" data-qm="rules" class="${quizMode === "rules" ? "on" : ""}">Swap &amp; Inverse Quiz</button></div>` +
-              `<div class="tr-stats"><span>Score ${qScore}/${qTotal}</span><span>Streak ${qStreak}</span><span>Avg ${avg} ms</span></div>` +
+              `<div class="lp-rev-bar" style="margin-bottom:8px">` +
+              `<select id="qModeSel" aria-label="Quiz mode"><option value="sticker"${quizMode === "sticker" ? " selected" : ""}>Sticker Flashcards</option><option value="rules"${quizMode === "rules" ? " selected" : ""}>Swap &amp; Inverse</option></select>` +
+              (quizMode === "sticker"
+                ? `<select id="qScopeSel" aria-label="Piece scope" style="flex:0 0 auto;width:auto"><option value="both"${quizScope === "both" ? " selected" : ""}>Both</option><option value="e"${quizScope === "e" ? " selected" : ""}>Edges</option><option value="c"${quizScope === "c" ? " selected" : ""}>Corners</option></select>`
+                : "") +
+              `<span class="lp-rev-pill" title="Score · Streak · Avg time">${qScore}/${qTotal} · ${qStreak}🔥${avg ? " · " + (avg / 1000).toFixed(1) + "s" : ""}</span>` +
+              `</div>` +
               (qFeedback ? `<div class="tr-fb">${qFeedback}</div>` : "") +
               body;
 
-            $("#qModeBar").onclick = (e) => {
-              const b = e.target.closest("button");
-              if (!b) return;
-              quizMode = b.dataset.qm;
+            $("#qModeSel").onchange = (e) => {
+              quizMode = e.target.value;
               qCur = null;
               qFeedback = "";
               renderQuiz();
             };
-            if ($("#qScope")) {
-              $("#qScope").onclick = (e) => {
-                const b = e.target.closest("button");
-                if (!b) return;
-                quizScope = b.dataset.s;
+            if ($("#qScopeSel")) {
+              $("#qScopeSel").onchange = (e) => {
+                quizScope = e.target.value;
                 qCur = null;
                 renderQuiz();
               };

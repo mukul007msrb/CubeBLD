@@ -1,8 +1,8 @@
-import { Store } from "./storage.js?v=79";
-import { TN } from "./scramble.js?v=79";
-import { initTimer } from "./timer-main.js?v=79";
-import { initSolver } from "./solver-main.js?v=79";
-import { installErrorTrap, installOverflowWatcher, recordBootError, runSelfCheck, runSelfCheckAsync, bindDiagnosticsUI } from "./diagnostics.js?v=79";
+import { Store } from "./storage.js?v=80";
+import { TN } from "./scramble.js?v=80";
+import { initTimer } from "./timer-main.js?v=80";
+import { initSolver } from "./solver-main.js?v=80";
+import { installErrorTrap, installOverflowWatcher, recordBootError, runSelfCheck, runSelfCheckAsync, bindDiagnosticsUI } from "./diagnostics.js?v=80";
 
 installErrorTrap();
 window.runSelfCheck = runSelfCheck;
@@ -264,7 +264,7 @@ $("pwaReload").addEventListener("click", () => {
 });
 $("pwaClose").addEventListener("click", () => { $("pwaUpd").hidden = true; });
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js?v=79").then((reg) => {
+  navigator.serviceWorker.register("./sw.js?v=80").then((reg) => {
     try { reg.update(); } catch {}
     pwaReg = reg;
     if (reg.waiting) window.showPwaUpdate();

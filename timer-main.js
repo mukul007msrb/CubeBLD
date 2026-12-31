@@ -1,10 +1,10 @@
-import { Store, DATA_VERSION, upgradeData } from "./storage.js?v=79";
-import { TN } from "./scramble.js?v=79";
-import { BLDFilter } from "./bld-filter.js?v=79";
-import { SmartCube } from "./smartcube.js?v=79";
-import { invTok, OPP_FACE, simplifyMoves, buildCfopCoaching, buildBldCoaching } from "./timer-coaching.js?v=79";
-import { updateStorageMeter, readLpImages, writeLpImages } from "./timer-backup-io.js?v=79";
-import { createTimerDnfTelemetry } from "./timer-dnf.js?v=79";
+import { Store, DATA_VERSION, upgradeData } from "./storage.js?v=80";
+import { TN } from "./scramble.js?v=80";
+import { BLDFilter } from "./bld-filter.js?v=80";
+import { SmartCube } from "./smartcube.js?v=80";
+import { invTok, OPP_FACE, simplifyMoves, buildCfopCoaching, buildBldCoaching } from "./timer-coaching.js?v=80";
+import { updateStorageMeter, readLpImages, writeLpImages } from "./timer-backup-io.js?v=80";
+import { createTimerDnfTelemetry } from "./timer-dnf.js?v=80";
 
 export function initTimer(root = document.getElementById("appTimer") || document) {
 
@@ -119,7 +119,7 @@ let opt = { insp: false, hold: false, beep: false, theme: "#17327a,#1b8fb5" };
       }
       let fltJob = null, fltJobId = 0;
       try {
-        W = new Worker("./scramble-worker.js?v=79", { type: "module" });
+        W = new Worker("./scramble-worker.js?v=80", { type: "module" });
         W.onmessage = (e) => {
           const msg = e.data;
           if (msg[0] === "plain") got(msg[1], msg[2]);

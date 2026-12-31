@@ -1,5 +1,5 @@
 /* Timer Storage Meter & IndexedDB Letter-Pair Image Backup I/O */
-import { Store } from "./storage.js?v=79";
+import { Store } from "./storage.js?v=80";
 
 export const SAFE_IMG_URI = /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
 

@@ -1,6 +1,6 @@
-import { Store } from "./storage.js?v=79";
-import { BLDFilter } from "./bld-filter.js?v=79";
-import { PRELOAD_580 } from "./solver-lp-data.js?v=79";
+import { Store } from "./storage.js?v=80";
+import { BLDFilter } from "./bld-filter.js?v=80";
+import { PRELOAD_580 } from "./solver-lp-data.js?v=80";
 
         /* ===== Personal Letter-Pair Dictionary (Word + Image, 580 entries) ===== */
         export function createLetterPairs({ $, esc, dp, getCUR, getST, getTrainer, goV }) {
@@ -548,7 +548,7 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=79";
                 ["flagged", "Flagged for review"],
               ].map(([v, l]) => `<option value="${v}"${queueMode === v ? " selected" : ""}>${l}</option>`).join("") +
               `</select></label>` +
-              `<label class="st-f"><b>Jump to pair</b><input type="text" id="lpJump" maxlength="2" placeholder="e.g. AB" autocapitalize="characters" autocomplete="off" /></label>` +
+              `<label class="st-f"><b>Jump</b><input type="text" id="lpJump" maxlength="2" placeholder="AB" autocapitalize="characters" autocomplete="off" /></label>` +
               `</div>` +
               (queueMode === "row"
                 ? `<div class="lp-rows" id="lpRows">${[...SPF].map((ch) => `<button type="button" data-r="${ch}" class="${rowFilter === ch ? "on" : ""}">${esc(dp(ch))}</button>`).join("")}</div>`
@@ -569,7 +569,7 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=79";
               (imgUrl || e.emoji ? `<button type="button" class="st-btn" id="lpClrImg">Clear visual</button>` : "") +
               `<small class="note" style="margin:0">${idbOk ? `Images: ${est.count} (${(est.bytes / 1024).toFixed(0)} KB)` : "IndexedDB unavailable — using emoji/text"}</small>` +
               `</div></div>` +
-              `<div class="lp-emj-row"><input type="text" id="lpCustomEmj" value="${esc(e.emoji || "")}" maxlength="12" placeholder="Type/paste any emoji (e.g. 🏏 🥭)…" aria-label="Custom emoji" /><button type="button" class="st-btn" id="lpSetEmj">Set</button><button type="button" class="st-btn" id="lpMoreEmj">${moreEmojis ? "Less" : "More"}</button></div>` +
+              `<div class="lp-emj-row"><input type="text" id="lpCustomEmj" value="${esc(e.emoji || "")}" maxlength="12" placeholder="Paste emoji…" aria-label="Custom emoji" /><button type="button" class="st-btn" id="lpSetEmj">Set</button><button type="button" class="st-btn" id="lpMoreEmj">${moreEmojis ? "Less" : "More"}</button></div>` +
               `<div class="lp-emojis" id="lpEmojis">${(moreEmojis ? EMOJIS : EMOJIS.slice(0, 18)).map((em) => `<button type="button" data-em="${em}" class="${e.emoji === em ? "on" : ""}">${em}</button>`).join("")}</div>` +
               (sketchOpen
                 ? `<div class="lp-sketch"><div class="lp-sk-cols" id="lpSkCols">${["#5df0b4", "#ffffff", "#f5c84b", "#ff737d", "#6eb5ff"].map((col) => `<button type="button" data-c="${col}" style="background:${col}" class="${skColor === col ? "on" : ""}" aria-label="Ink color"></button>`).join("")}</div><canvas id="lpCv" width="128" height="128"></canvas><div class="lp-sk-acts"><button type="button" class="p" id="lpSkSave">Save sketch</button><button type="button" class="st-btn" id="lpSkClr">Clear</button></div></div>`
@@ -823,9 +823,15 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=79";
             if (spFlashT) { clearTimeout(spFlashT); spFlashT = 0; }
           }
 
+          const M2OP_IMPOSSIBLE = new Set(["AK", "AU", "EK", "EU", "RK", "RU", "KA", "KE", "KR", "UA", "UE", "UR", "QA", "ED", "RH", "UG", "UL", "LU", "PK", "VK"]);
+          function isBufferImpossible(k) {
+            const st = getST();
+            return st && st.em === "m2" && st.cm === "op" && st.eb === "U" && st.cb === "A" && M2OP_IMPOSSIBLE.has(k);
+          }
           function buildRevDeck() {
             const nowT = Date.now();
-            const filled = ALL_KEYS.all.filter((k) => LPDB.entries[k] && (LPDB.entries[k].w || hasVisual(LPDB.entries[k])));
+            const filledAll = ALL_KEYS.all.filter((k) => LPDB.entries[k] && (LPDB.entries[k].w || hasVisual(LPDB.entries[k])));
+            const filled = revDeck === "all" ? filledAll : filledAll.filter((k) => !isBufferImpossible(k));
             if (revFocus && revFocus.length) {
               const f = revFocus.filter((k) => LPDB.entries[k] && (LPDB.entries[k].w || hasVisual(LPDB.entries[k])));
               if (f.length) return f;
@@ -1348,7 +1354,6 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=79";
 
             // 3. Completeness & vividness checks
             for (const x of active) {
-              if (x.e.w && !hasVisual(x.e)) addWarn("noimg:" + x.k, "comp", "low", [x.k], `Missing image/emoji (${dispKey(x.k)})`, `"${x.e.w}" has no visual cue yet.`);
               if (!x.e.w && hasVisual(x.e)) addWarn("noword:" + x.k, "comp", "low", [x.k], `Missing word (${dispKey(x.k)})`, `Has a visual cue but no word.`);
               if (x.words > 4) addWarn("long:" + x.k, "comp", "low", [x.k], `Long phrase (${dispKey(x.k)})`, `"${x.e.w}" has ${x.words} words — shorter 1–2 word cues recall faster.`);
               if (x.e.flag) addWarn("flag:" + x.k, "comp", "low", [x.k], `Flagged for improvement (${dispKey(x.k)})`, `"${x.e.w || "(empty)"}" is marked for review.`);

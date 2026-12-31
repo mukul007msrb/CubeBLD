@@ -1,6 +1,6 @@
 /* Timer DNF Forensics, Visual State Diff & Smart-Cube Solve Details Telemetry */
-import { SmartCube } from "./smartcube.js?v=79";
-import { BLDFilter } from "./bld-filter.js?v=79";
+import { SmartCube } from "./smartcube.js?v=80";
+import { BLDFilter } from "./bld-filter.js?v=80";
 
 export function createTimerDnfTelemetry(deps) {
   const { $, esc, fmt, label, copyText, toast, save, render, getS, getOpt, getSel } = deps;

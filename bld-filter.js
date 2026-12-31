@@ -1,4 +1,4 @@
-import { Store } from "./storage.js?v=79";
+import { Store } from "./storage.js?v=80";
 /* Shared 3BLD state analyzer & constrained scramble filter (works in Timer, Solver, Web Workers, and Node). */
 const BLDFilter = (() => {
   "use strict";
