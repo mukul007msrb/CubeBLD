@@ -1,12 +1,12 @@
-import { Store } from "./storage.js?v=75";
-import { TN } from "./scramble.js?v=75";
-import { BLDFilter } from "./bld-filter.js?v=75";
-import { createLetterPairs } from "./solver-pairs.js?v=75";
-import { initStopwatch } from "./solver-stopwatch.js?v=75";
-import { createScrambleTracker } from "./solver-scramble-track.js?v=75";
-import { createGuidedPractice } from "./solver-guided.js?v=75";
-import { createSolver3D } from "./solver-3d.js?v=75";
-import { createTrainer } from "./solver-trainer.js?v=75";
+import { Store } from "./storage.js?v=79";
+import { TN } from "./scramble.js?v=79";
+import { BLDFilter } from "./bld-filter.js?v=79";
+import { createLetterPairs } from "./solver-pairs.js?v=79";
+import { initStopwatch } from "./solver-stopwatch.js?v=79";
+import { createScrambleTracker } from "./solver-scramble-track.js?v=79";
+import { createGuidedPractice } from "./solver-guided.js?v=79";
+import { createSolver3D } from "./solver-3d.js?v=79";
+import { createTrainer } from "./solver-trainer.js?v=79";
 
 export function initSolver(root = document.getElementById("appSolver") || document) {
   let SolverAPI = null;
@@ -2318,6 +2318,7 @@ The Algorithms tab lists every pair alg in groups, and shows “All verified” 
               if (GUIDE == "alg") rf();
               if (GUIDE == "train" && typeof Trainer !== "undefined") Trainer.render();
               if (GUIDE == "pairs" && !!globalThis.LetterPairs) globalThis.LetterPairs.render();
+              if (root && root.scrollTo) root.scrollTo(0, 0);
             }),
         );
         function showCopy(t) {
@@ -3060,6 +3061,7 @@ SolverAPI = {
     document.documentElement.dataset.accent = ac || "mint";
   },
   getScramble: () => document.querySelector("#sc").value.trim(),
+  verifySolveRoundTrip: (scr) => { const r = solveAll(scr || TN.rm(20)); return { ok: !!r.ok, moves: r.moves || 0, edges: (r.e || []).length, corners: (r.c || []).length, parity: !!r.par, meth: methLabel() }; },
   solveScramble: (s) => { document.querySelector("#sc").value = s; window._scReplayLog = ""; go(); SolverScrambleTracker.reset(s); },
   replaySolve: (s, logStr, style, meta) => { if (typeof window.closeReplayWindow === "function") window.closeReplayWindow(false); document.querySelector("#sc").value = s; window._scReplayLog = logStr || ""; window._scReplayStyle = style || ""; window._scReplayMeta = meta || null; go(); if (typeof window.openReplayWindow === "function") window.openReplayWindow(style || "", meta || null); },
   openFocusDrill: (targets, mode) => { if (typeof Trainer !== "undefined") Trainer.openFocusDrill(targets, mode); },

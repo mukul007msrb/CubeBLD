@@ -1,14 +1,91 @@
-/* Built-in Runtime Error Trap & Live 11-Point In-App Self-Check Diagnostics */
-import { Store } from "./storage.js?v=75";
-import { BLDFilter } from "./bld-filter.js?v=75";
+/* Built-in Runtime Error Trap, Passive Overflow Watcher & Live 17-Point Self-Check */
+import { Store } from "./storage.js?v=79";
+import { BLDFilter } from "./bld-filter.js?v=79";
 
-const APP_VER = "cubebld-esm-v75";
+const APP_VER = "cubebld-esm-v79";
 const runtimeErrors = [];
+const overflowLog = new Map();
 let trapInstalled = false;
+let watcherInstalled = false;
 let lastReportText = "";
 
 function escHtml(s) {
   return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function getActiveScreenLabel() {
+  const navOn = document.querySelector('#bar button[aria-current="page"]');
+  const base = navOn ? navOn.textContent.trim() : "App";
+  if (base === "Guide") {
+    const gOn = document.querySelector("[data-guide].on,[data-guide][aria-pressed='true']");
+    const sub = gOn ? gOn.textContent.trim() : "";
+    const lpOn = document.querySelector("#lpSubTabs button.on");
+    const trOn = document.querySelector("#trSubTabs button.on");
+    const leaf = (sub === "Pairs" && lpOn) ? lpOn.textContent.trim() : (sub === "Train" && trOn) ? trOn.textContent.trim() : "";
+    return [base, sub, leaf].filter(Boolean).join(" › ");
+  }
+  if (base === "Settings") {
+    const sOn = document.querySelector('#sub button[aria-pressed="true"]');
+    return sOn ? `Settings › ${sOn.textContent.trim()}` : "Settings";
+  }
+  return base;
+}
+
+function scanViewportGeometry() {
+  const vw = window.innerWidth || document.documentElement.clientWidth || 390;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 844;
+  const dev = vw < 600 ? "Phone" : vw < 1024 ? "Tablet" : "Desktop";
+  const docOverflow = (document.documentElement.scrollWidth || vw) > vw + 4;
+  const badEls = [];
+  if (typeof getComputedStyle === "function") {
+    document.querySelectorAll("body *").forEach((el) => {
+      if (badEls.length >= 6) return;
+      const cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden") return;
+      const r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+      if (!r || r.width === 0 || r.height === 0) return;
+      let inScroller = false;
+      let p = el.parentElement;
+      while (p && p !== document.body) {
+        const pcs = getComputedStyle(p);
+        if ((pcs.overflowX === "auto" || pcs.overflowX === "scroll") && p.getBoundingClientRect().right <= vw + 2) {
+          inScroller = true;
+          break;
+        }
+        p = p.parentElement;
+      }
+      if (inScroller) return;
+      if (r.right > vw + 2 || r.left < -2) {
+        const tag = el.id ? "#" + el.id : (el.tagName.toLowerCase() + (typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/)[0] : ""));
+        if (!badEls.includes(tag)) badEls.push(tag);
+      }
+    });
+  }
+  return { vw, vh, dev, docOverflow, badEls };
+}
+
+export function installOverflowWatcher() {
+  if (watcherInstalled || typeof document === "undefined") return;
+  watcherInstalled = true;
+  let timer = 0;
+  const schedule = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      try {
+        const g = scanViewportGeometry();
+        if (g.docOverflow || g.badEls.length) {
+          const label = getActiveScreenLabel();
+          overflowLog.set(label, g.badEls.length ? g.badEls.slice(0, 4) : ["document"]);
+          renderDiagBadge();
+        }
+      } catch {}
+    }, 160);
+  };
+  document.addEventListener("click", (e) => {
+    const t = e.target && e.target.closest ? e.target.closest("#bar button, #sub button, [data-guide], #trSubTabs button, #lpSubTabs button") : null;
+    if (t) schedule();
+  }, true);
+  window.addEventListener("resize", schedule);
 }
 
 export function installErrorTrap() {
@@ -39,6 +116,7 @@ export function recordBootError(area, err) {
 
 export function clearRuntimeErrors() {
   runtimeErrors.length = 0;
+  overflowLog.clear();
   renderDiagBadge();
 }
 
@@ -49,8 +127,9 @@ export function getRuntimeErrors() {
 export function renderDiagBadge() {
   const sum = document.getElementById("diagSum");
   if (!sum) return;
-  if (runtimeErrors.length) {
-    sum.textContent = `⚠ ${runtimeErrors.length} error${runtimeErrors.length > 1 ? "s" : ""}`;
+  const totalIssues = runtimeErrors.length + overflowLog.size;
+  if (totalIssues) {
+    sum.textContent = `⚠ ${totalIssues} issue${totalIssues > 1 ? "s" : ""}`;
     sum.style.color = "#f87171";
   } else {
     sum.textContent = "Healthy";
@@ -83,6 +162,24 @@ function checkIndexedDB() {
       resolve({ ok: false, detail: e.message });
     }
   });
+}
+
+async function checkStorageQuota() {
+  try {
+    if (typeof navigator === "undefined" || !navigator.storage || typeof navigator.storage.estimate !== "function") {
+      return { ok: true, detail: "Quota API unavailable in this context" };
+    }
+    const est = await navigator.storage.estimate();
+    const used = Number(est && est.usage) || 0;
+    const quota = Number(est && est.quota) || 0;
+    if (!quota) return { ok: true, detail: "Quota estimate unavailable" };
+    const pct = (100 * used) / quota;
+    const fmtBytes = (b) => b >= 1073741824 ? (b / 1073741824).toFixed(2) + " GB" : b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.round(b / 1024) + " KB";
+    const ok = pct < 85;
+    return { ok, detail: `${fmtBytes(used)} / ${fmtBytes(quota)} (${pct.toFixed(1)}%)${ok ? "" : " — nearing limit"}` };
+  } catch (e) {
+    return { ok: true, detail: "Quota check skipped" };
+  }
 }
 
 async function checkServiceWorkerCache() {
@@ -185,7 +282,19 @@ export function runSelfCheck() {
   } catch (e) { scrMsg = e.message; }
   add("Kociemba Scrambler", scrOk, scrMsg);
 
-  // 8. Smart Cube Crypto & Gyro Math
+  // 8. Live Full 3BLD Solve Proof (non-destructive end-to-end verification)
+  let bldOk = false, bldMsg = "";
+  try {
+    if (!window.SolverAPI || typeof window.SolverAPI.verifySolveRoundTrip !== "function") {
+      throw new Error("Solver round-trip API unavailable");
+    }
+    const r = window.SolverAPI.verifySolveRoundTrip();
+    bldOk = !!r.ok;
+    bldMsg = bldOk ? `${r.meth} solved (${r.edges}E/${r.corners}C · ${r.moves} moves)` : "Solution failed verification";
+  } catch (e) { bldMsg = e.message; }
+  add("Full 3BLD Solve Proof", bldOk, bldMsg);
+
+  // 9. Smart Cube Crypto & Gyro Math
   let scOk = false, scMsg = "";
   try {
     const SC = window.getSmartCube && window.getSmartCube();
@@ -204,7 +313,7 @@ export function runSelfCheck() {
   } catch (e) { scMsg = e.message; }
   add("Smart Cube & Gyro", scOk, scMsg);
 
-  // 9. Local Storage Read/Write
+  // 10. Local Storage Read/Write
   let stOk = false, stMsg = "";
   try {
     Store.set("__cb_diag", "1");
@@ -214,14 +323,71 @@ export function runSelfCheck() {
   } catch (e) { stMsg = "Storage blocked: " + e.message; }
   add("Local Storage", stOk, stMsg);
 
+  // 11. Responsive Layout & Geometry Fit (live scan + passive cross-tab watcher log)
+  let vpOk = true, vpMsg = "";
+  try {
+    const g = scanViewportGeometry();
+    const navBtns = [...document.querySelectorAll("#bar button")];
+    const navH = navBtns.length && navBtns[0].getBoundingClientRect ? Math.round(navBtns[0].getBoundingClientRect().height) : 44;
+    const touchOk = navH === 0 || navH >= 36;
+    const logged = [...overflowLog.entries()].map(([scr, els]) => `${scr}: ${els.join(",")}`);
+    vpOk = !g.docOverflow && g.badEls.length === 0 && touchOk && logged.length === 0;
+    vpMsg = vpOk
+      ? `${g.dev} (${g.vw}×${g.vh}) · 0 overflow (watcher active)`
+      : `${g.dev} (${g.vw}×${g.vh}): ${[...g.badEls, ...logged].join(" | ") || (!touchOk ? "small nav targets (" + navH + "px)" : "document overflow")}`;
+  } catch (e) { vpOk = false; vpMsg = e.message; }
+  add("Responsive Layout & Fit", vpOk, vpMsg);
+
+  // 12. Guide, Trainer & Guided Practice Modules
+  let gtOk = false, gtMsg = "";
+  try {
+    const gTabs = document.querySelectorAll("[data-guide]").length;
+    const hasTr = !!(globalThis.Trainer && typeof globalThis.Trainer.loadDB === "function" && typeof globalThis.Trainer.classifyAdvPair === "function");
+    const hasGp = !!(globalThis.GuidedPractice && typeof globalThis.GuidedPractice.getState === "function");
+    gtOk = gTabs >= 4 && hasTr && hasGp;
+    gtMsg = gtOk ? `${gTabs} guide tabs · Trainer & Guided ready` : `tabs=${gTabs}, trainer=${hasTr}, guided=${hasGp}`;
+  } catch (e) { gtMsg = e.message; }
+  add("Guide & Trainer Engine", gtOk, gtMsg);
+
+  // 13. Solve Frequency & 100k Baseline Engine
+  let fqOk = false, fqMsg = "";
+  try {
+    const LP = globalThis.LetterPairs;
+    if (!LP || typeof LP.getSolveFrequency !== "function") throw new Error("LetterPairs freq unavailable");
+    const freq = LP.getSolveFrequency();
+    const pairN = Object.keys(freq || {}).length;
+    fqOk = freq && typeof freq === "object";
+    fqMsg = pairN > 0 ? `${pairN} personal pairs tracked (+100k baseline)` : "0 personal solves (100k baseline active)";
+  } catch (e) { fqMsg = e.message; }
+  add("Solve Freq & Baseline", fqOk, fqMsg);
+
+  // 14. Saved Storage Schema Integrity (non-destructive JSON parse check)
+  let schOk = true, schMsg = "";
+  try {
+    const keys = ["cube3-sessions", "cube3-opt", "bld-st", "bld-lp", "bld-drill"];
+    const bad = [];
+    let present = 0;
+    for (const k of keys) {
+      const raw = Store.get(k);
+      if (raw != null && raw !== "") {
+        present++;
+        try { JSON.parse(raw); } catch { bad.push(k); }
+      }
+    }
+    schOk = bad.length === 0;
+    schMsg = schOk ? `${present}/${keys.length} saved stores valid JSON` : `Corrupt JSON: ${bad.join(", ")}`;
+  } catch (e) { schOk = false; schMsg = e.message; }
+  add("Storage Schema Health", schOk, schMsg);
+
   const passed = checks.filter((c) => c.ok).length;
   return { ver: APP_VER, ok: passed === checks.length, passed, total: checks.length, checks, errors: runtimeErrors.slice() };
 }
 
 export async function runSelfCheckAsync() {
   const base = runSelfCheck();
-  const [idb, sw] = await Promise.all([checkIndexedDB(), checkServiceWorkerCache()]);
+  const [idb, quota, sw] = await Promise.all([checkIndexedDB(), checkStorageQuota(), checkServiceWorkerCache()]);
   base.checks.push({ name: "IndexedDB Photos", ok: !!idb.ok, detail: idb.detail });
+  base.checks.push({ name: "Storage Quota", ok: !!quota.ok, detail: quota.detail });
   base.checks.push({ name: "Service Worker & Cache", ok: !!sw.ok, detail: sw.detail });
   base.total = base.checks.length;
   base.passed = base.checks.filter((c) => c.ok).length;
@@ -229,9 +395,20 @@ export async function runSelfCheckAsync() {
   return base;
 }
 
+function getEnvSummary() {
+  const isHttps = typeof location !== "undefined" && location.protocol === "https:";
+  const hasBle = typeof navigator !== "undefined" && !!navigator.bluetooth;
+  const swCtrl = typeof navigator !== "undefined" && navigator.serviceWorker ? (navigator.serviceWorker.controller ? "controlled" : "ready") : "none";
+  const dpr = (typeof window !== "undefined" && window.devicePixelRatio) || 1;
+  const vw = (typeof window !== "undefined" && window.innerWidth) || 0;
+  const vh = (typeof window !== "undefined" && window.innerHeight) || 0;
+  return `HTTPS: ${isHttps ? "Yes" : "No"} | BLE: ${hasBle ? "Yes" : "No"} | SW: ${swCtrl} | DPR: ${dpr}x | Viewport: ${vw}×${vh}`;
+}
+
 function formatReport(res) {
   const lines = [
     `CubeBLD Self-Check (${res.ver}) — ${res.passed}/${res.total} passed`,
+    `Env: ${getEnvSummary()}`,
     `UA: ${(navigator && navigator.userAgent) || "unknown"}`,
     ...res.checks.map((c) => `${c.ok ? "PASS" : "FAIL"} | ${c.name}: ${c.detail}`),
   ];
@@ -244,6 +421,7 @@ function renderReportUI(res, out) {
   out.hidden = false;
   out.innerHTML =
     `<div style="font-weight:700;margin-bottom:6px;color:${res.ok ? "#4ade80" : "#f87171"}">${res.ok ? "✓" : "⚠"} ${res.passed} / ${res.total} checks passed</div>` +
+    `<div style="font-size:11px;color:#9ba3af;margin-bottom:6px">${escHtml(getEnvSummary())}</div>` +
     res.checks.map((c) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid rgba(255,255,255,.07);font-size:12px"><span>${c.ok ? "✓" : "✗"} <b>${escHtml(c.name)}</b></span><span style="color:#9ba3af;text-align:right;word-break:break-word">${escHtml(c.detail)}</span></div>`).join("");
 }
 

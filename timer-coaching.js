@@ -1,4 +1,4 @@
-import { SmartCube } from "./smartcube.js?v=75";
+import { SmartCube } from "./smartcube.js?v=79";
 
 function fmt(ms) {
         if (ms === Infinity) return "DNF";

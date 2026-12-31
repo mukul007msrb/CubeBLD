@@ -1,6 +1,6 @@
 /* Method-Agnostic 3BLD Training & Learning Engine (OP, M2, Adv M2, Orozco, Quiz, Audio Pacer) */
-import { Store } from "./storage.js?v=75";
-import { createLetterPairs } from "./solver-pairs.js?v=75";
+import { Store } from "./storage.js?v=79";
+import { createLetterPairs } from "./solver-pairs.js?v=79";
 
 export function createTrainer(deps) {
   const { $, esc, getST, getCUR, ADVO, COL, E, Q, ID, S, OPF, OPN, OPP, advAlg, alg, algH, at, dp, ent, expandRepeats, go, goV, inv, len, memo, olab, opK, opp, ozA, pairs, perm, rotFor, rows, run, show, verify } = deps;

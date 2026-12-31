@@ -1,6 +1,6 @@
-import { Store } from "./storage.js?v=75";
-import { BLDFilter } from "./bld-filter.js?v=75";
-import { PRELOAD_580 } from "./solver-lp-data.js?v=75";
+import { Store } from "./storage.js?v=79";
+import { BLDFilter } from "./bld-filter.js?v=79";
+import { PRELOAD_580 } from "./solver-lp-data.js?v=79";
 
         /* ===== Personal Letter-Pair Dictionary (Word + Image, 580 entries) ===== */
         export function createLetterPairs({ $, esc, dp, getCUR, getST, getTrainer, goV }) {
@@ -335,6 +335,19 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=75";
           }
 
           /* ===== Solve History & Frequency Helpers ===== */
+          const FREQ_100K_B36 = "0rie8caa79088a98a8980898b0zp7hljfgafijhfh7gf8fffcg0l6fhgfh7cgbed96cc6dddbgc0ajeefb6c8bcc97cb5ccca66007765604555464540444bgb550ec5a5c9bb9a6993999agba690d9a6f9acb96bbaabebgba5aa08a589abb9aga4aagag5948db09579997a4773767bg5f58cb80485aac95882888095403444304445a40444b53agba547b99509997a5870777a9dj4adb6546099693762666b7pf58cb774770a8558b2887agba59a999499909959g3dg9bgba59aa93099a90958735880owj39ca5645548503652555a76655505605555460550555agba5995995989a8a50848c5agba599999399459969038590a5404054450344340330333bgca599999098945a5984089bgbb59999949995995454909bgba5946995999a795584880";
+          let freqSrc = "auto"; // auto | user | base100k
+          let lastSolveCount = 0;
+          function getBaseline100kFreq() {
+            const out = {};
+            for (let i = 0; i < 24; i++) {
+              for (let j = 0; j < 24; j++) {
+                const v = parseInt(FREQ_100K_B36[i * 24 + j], 36);
+                if (v > 0) out[SPF[i] + SPF[j]] = v;
+              }
+            }
+            return out;
+          }
           let freqCache = null, freqAt = 0;
           function getSolveFrequency() {
             if (freqCache && Date.now() - freqAt < 15000) return freqCache;
@@ -343,7 +356,8 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=75";
               const raw = Store.get("cube3-sessions");
               const d = raw ? JSON.parse(raw) : null;
               if (d && d.data) {
-                const solves = Object.values(d.data).flat().slice(-150);
+                const solves = Object.values(d.data).flat().filter((q) => q && q.scr).slice(-150);
+                lastSolveCount = solves.length;
                 for (const q of solves) {
                   if (!q || !q.scr) continue;
                   try {
@@ -406,7 +420,7 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=75";
           }
 
           /* ===== Smart Queue for Quick Fill ===== */
-          let subTab = "build"; // build | revise | check | stats
+          let subTab = "revise"; // revise | build | check | stats
           let queueMode = "unfilled"; // unfilled | last | freq | weak | row | m2dbl | singles | noimg | flagged
           let rowFilter = "A";
           let curKey = "AB";
@@ -953,12 +967,6 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=75";
             const e = revCur ? getEntry(revCur) : null;
             const imgUrl = e && e.img && e.img.startsWith("idb:") ? await getImage(revCur) : null;
             const imgOnly = !!LPDB.cfg.imgOnlyRev && (imgUrl || (e && e.emoji));
-            const modeHint =
-              revMode === "fwd"
-                ? "Picture the word & scene for the pair, tap the card to flip, then mark Forgot / Slow / Instant."
-                : revMode === "rev"
-                  ? "See the word/visual and type the 2-letter pair to check reverse recall and catch collisions."
-                  : "Timed 3BLD reflex sprint: beat the countdown bar with one tap (Space = Got it, X = Miss).";
 
             let cardHtml = "";
             if (!deck.length) {
@@ -1037,7 +1045,7 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=75";
                 `<div class="tr-top"><span class="tr-tag">Flashcard${revShown && revThinkMs ? ` · ${(revThinkMs / 1000).toFixed(2)}s` : ""}</span><span class="tr-mst m-${masteryOf(e)}">${masteryOf(e)}</span></div>` +
                 `<div class="lp-big" style="text-align:center">${esc(dispKey(revCur))}</div>` +
                 (!revShown
-                  ? `<div class="lp-flip-cue">Tap card to reveal word &amp; scene</div>` +
+                  ? `<div class="lp-flip-cue">Tap to reveal</div>` +
                     `<button type="button" class="p" id="lpRevReveal" hidden>Reveal</button>`
                   : `<div class="lp-rev-ans">` +
                     `<div class="lp-rev-vis">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(dispKey(revCur))}" />` : e.emoji ? `<span class="lp-emj">${esc(e.emoji)}</span>` : ""}</div>` +
@@ -1054,27 +1062,26 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=75";
             }
 
             body.innerHTML =
-              `<div class="seg" id="lpRevMode" style="margin-bottom:6px">` +
+              `<div class="seg lp-rev-seg" id="lpRevMode">` +
               `<button type="button" data-rm="fwd" class="${revMode === "fwd" ? "on" : ""}">Pair → Word</button>` +
-              `<button type="button" data-rm="rev" class="${revMode === "rev" ? "on" : ""}">Word/Img → Pair</button>` +
-              `<button type="button" data-rm="speed" class="${revMode === "speed" ? "on" : ""}">Speed Drill</button>` +
+              `<button type="button" data-rm="rev" class="${revMode === "rev" ? "on" : ""}">Word → Pair</button>` +
+              `<button type="button" data-rm="speed" class="${revMode === "speed" ? "on" : ""}">Speed</button>` +
               `</div>` +
-              `<div class="note" style="margin:0 0 8px;font-size:12px">${modeHint}</div>` +
-              `<div class="lp-qbar">` +
-              `<label class="st-f"><b>Deck (${deck.length})</b><select id="lpRevDeck">` +
+              `<div class="lp-rev-bar">` +
+              `<select id="lpRevDeck" aria-label="Revision deck">` +
               [
-                ["row", "By 1st letter (A–X · 23 pairs)"],
-                ["batch15", "Daily 15 (focused batch)"],
-                ["last", "Pairs from last scramble"],
-                ["learning", "Learning only"],
-                ["due", "All due / unseen"],
-                ["m2dbl", "M2 doubles (CC/WW/II/SS)"],
-                ["singles", "24 single letters"],
-                ["fluent", "Fluent only"],
-                ["all", "All filled entries"],
+                ["row", `1st letter (${deck.length})`],
+                ["batch15", `Daily 15 (${deck.length})`],
+                ["last", `Last scramble (${deck.length})`],
+                ["learning", `Learning (${deck.length})`],
+                ["due", `Due / unseen (${deck.length})`],
+                ["m2dbl", `M2 doubles (${deck.length})`],
+                ["singles", `Single letters (${deck.length})`],
+                ["fluent", `Fluent (${deck.length})`],
+                ["all", `All filled (${deck.length})`],
               ].map(([v, l]) => `<option value="${v}"${revDeck === v ? " selected" : ""}>${l}</option>`).join("") +
-              `</select></label>` +
-              `<div class="st-f"><b>Streak</b><div style="padding:8px 0;font-weight:800">${revStat.streak} · ${avgMs ? (avgMs / 1000).toFixed(2) + "s" : "–"}</div></div>` +
+              `</select>` +
+              `<span class="lp-rev-pill" title="Current streak &amp; average recall time">${revStat.streak}🔥 · ${avgMs ? (avgMs / 1000).toFixed(1) + "s" : "–"}</span>` +
               `</div>` +
               (revDeck === "row"
                 ? `<div class="lp-rstrip" id="lpRevRowBar" role="group" aria-label="First letter row">${[...SPF].map((ch) => `<button type="button" data-rr="${ch}" class="${revRow === ch ? "on" : ""}">${esc(dp(ch))}</button>`).join("")}</div>`
@@ -1097,6 +1104,8 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=75";
             };
             $("#lpRevDeck").onchange = (ev) => { stopSpeedLoop(); revDeck = ev.target.value; revCur = null; if (revMode === "speed") spState = "idle"; renderRevise(); };
             if ($("#lpRevRowBar")) {
+              const onBtn = $("#lpRevRowBar").querySelector("button.on");
+              if (onBtn && onBtn.scrollIntoView) try { onBtn.scrollIntoView({ inline: "nearest", block: "nearest" }); } catch {}
               $("#lpRevRowBar").onclick = (ev) => {
                 const b = ev.target.closest("button[data-rr]");
                 if (!b) return;
@@ -1476,7 +1485,10 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=75";
             }
             weakList.sort((a, b) => b.sc - a.sc);
             const { warnings, conflictKeys } = runChecker(false);
-            const freq = mxMode === "freq" ? getSolveFrequency() : {};
+            const userFreq = mxMode === "freq" ? getSolveFrequency() : {};
+            const hasUserFreq = Object.keys(userFreq).length > 0;
+            const activeFreqSrc = freqSrc === "base100k" || (!hasUserFreq && freqSrc !== "user") ? "base100k" : "user";
+            const freq = mxMode === "freq" ? (activeFreqSrc === "base100k" ? getBaseline100kFreq() : userFreq) : {};
             const maxFreq = Math.max(1, ...Object.values(freq));
 
             /* Build 24x24 Matrix HTML */
@@ -1565,7 +1577,7 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=75";
               `<button type="button" data-mm="conf" class="${mxMode === "conf" ? "on" : ""}">Conflicts</button>` +
               `<button type="button" data-mm="freq" class="${mxMode === "freq" ? "on" : ""}">Solve Freq</button>` +
               `</div>` +
-              `<div class="lp-mx-wrap"><table class="lp-mx" id="lpMxTbl">${headRow}${bodyRows}</table></div>` +
+              (mxMode === "freq" ? `<div class="lp-freq-bar"><div class="seg lp-freq-seg" id="lpFreqSrc"><button type="button" data-fs="user" class="${activeFreqSrc === "user" ? "on" : ""}">My Solves (${lastSolveCount})</button><button type="button" data-fs="base100k" class="${activeFreqSrc === "base100k" ? "on" : ""}">100k Baseline</button></div><small class="note" style="margin:0">${activeFreqSrc === "base100k" ? (hasUserFreq ? "Empirical M2/OP frequency across 100,000 scrambles." : "0 Timer solves saved yet — showing 100k-scramble M2/OP baseline.") : `From your last ${lastSolveCount} Timer solve${lastSolveCount === 1 ? "" : "s"}.`}</small></div>` : "") + `<div class="lp-mx-wrap"><table class="lp-mx" id="lpMxTbl">${headRow}${bodyRows}</table></div>` +
               selHtml +
               `</div>` +
               `<div class="tr-card" style="margin-top:8px">` +
@@ -1577,7 +1589,8 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=75";
               `</div>` +
               `<details class="lp-bulk"><summary><b>Per-letter progress (A–X)</b></summary><div class="lp-rbars" id="lpRbars">${rowBars}</div></details>`;
 
-            $("#lpMxMode").onclick = (ev) => { const b = ev.target.closest("button[data-mm]"); if (b) { mxMode = b.dataset.mm; renderStats(); } };
+            $("#lpMxMode").onclick = (ev) => { const b = ev.target.closest("button[data-mm]"); if (b) { mxMode = b.dataset.mm; if (mxMode === "freq") freqCache = null; renderStats(); } };
+            if ($("#lpFreqSrc")) $("#lpFreqSrc").onclick = (ev) => { const b = ev.target.closest("button[data-fs]"); if (b) { freqSrc = b.dataset.fs; renderStats(); } };
             $("#lpMxTbl").onclick = (ev) => {
               const td = ev.target.closest("td[data-k]");
               if (!td) return;
@@ -1615,8 +1628,8 @@ import { PRELOAD_580 } from "./solver-lp-data.js?v=75";
             if (!$("#lpSubTabs")) {
               box.innerHTML =
                 `<div class="seg" id="lpSubTabs" style="margin-bottom:10px">` +
-                `<button type="button" data-lt="build" class="on">Quick Fill</button>` +
-                `<button type="button" data-lt="revise">Revise</button>` +
+                `<button type="button" data-lt="revise" class="${subTab === "revise" ? "on" : ""}">Revise</button>` +
+                `<button type="button" data-lt="build" class="${subTab === "build" ? "on" : ""}">Quick Fill</button>` +
                 `<button type="button" data-lt="check">Checker</button>` +
                 `<button type="button" data-lt="stats">Stats</button>` +
                 `</div><div id="lpBody"></div>`;
