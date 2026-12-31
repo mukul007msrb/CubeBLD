@@ -1,6 +1,7 @@
-const C = "cubebld-esm-v71";
+const C = "cubebld-esm-v72";
 const F = ["./", "bld-filter.js", "diagnostics.js", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "index.html", "main.js", "manifest.json", "scramble-worker.js", "scramble.js", "shared-ui.css", "smartcube.js", "solver-3d.js", "solver-guided.js", "solver-lp-data.js", "solver-main.js", "solver-pairs.js", "solver-scramble-track.js", "solver-stopwatch.js", "solver-trainer.js", "solver.css", "storage.js", "style.css", "timer-backup-io.js", "timer-coaching.js", "timer-dnf.js", "timer-main.js", "timer.css"];
 self.addEventListener("install", (e) => {
+  self.skipWaiting();
   e.waitUntil(caches.open(C).then((c) => c.addAll(F)));
 });
 self.addEventListener("message", (e) => {

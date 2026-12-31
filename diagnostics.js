@@ -2,7 +2,7 @@
 import { Store } from "./storage.js";
 import { BLDFilter } from "./bld-filter.js";
 
-const APP_VER = "cubebld-esm-v71";
+const APP_VER = "cubebld-esm-v72";
 const runtimeErrors = [];
 let trapInstalled = false;
 let lastReportText = "";
