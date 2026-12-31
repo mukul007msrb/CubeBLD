@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>3x3 Timer</title>
+    <link rel="stylesheet" href="./timer.css" />
+  </head>
+  <body>
+<div class="app">
+      <header>
+        <h1>3x3 Timer</h1>
+        <nav role="tablist" aria-label="Sections">
+          <button role="tab" aria-controls="v0" aria-selected="true">Timer</button
+          ><button role="tab" aria-controls="v1" aria-selected="false">Solves</button
+          ><button role="tab" aria-controls="v2" aria-selected="false">Stats</button
+          ><button role="tab" aria-controls="v3" aria-selected="false">Settings</button>
+        </nav>
+      </header>
+      <section id="v0" role="tabpanel">
+        <div class="x">
+          <div id="scr"></div>
+          <div class="row qs">
+            <div class="seg" id="qst" role="group" aria-label="Scramble type">
+              <button type="button" data-v="all">Full</button><button type="button" data-v="e">Edges</button
+              ><button type="button" data-v="c">Corners</button>
+            </div>
+            <button id="prev" type="button" aria-label="Previous scramble" title="Previous scramble" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+            <button id="new" type="button" aria-label="New scramble" title="New scramble"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
+            <button id="scQuickBtn" type="button" aria-label="Connect Bluetooth cube" title="Connect Bluetooth cube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11L12 22V2l5.5 4.5-11 11"/></svg></button>
+          </div>
+          <div class="row flt-pill-row" id="tFltRow" hidden><span id="tFltTag" class="flt-tag"></span><button type="button" id="tFltCancel" hidden>Cancel</button></div>
+          <div class="row flt-pill-row" id="scBadgeRow" hidden><button type="button" id="scBadge" class="sc-badge" title="Smart cube settings"></button><button type="button" id="scSyncQuick" class="sc-sync-q" title="Sync current cube as solved" aria-label="Sync solved">Sync</button></div>
+        </div>
+        <div id="pad" tabindex="0" aria-label="Timer">
+          <div id="msg"></div>
+          <div id="t" aria-live="off">0.00</div>
+          <div id="hint">Tap or press space to start</div>
+        </div>
+        <div id="typebox" hidden>
+          <input type="text" id="tt" placeholder="12.34" aria-label="Type your time" autocomplete="off" enterkeyhint="done" /><button
+            id="tsave"
+            type="button"
+          >
+            Save time
+          </button>
+          <div id="tmsg" role="status"></div>
+          <div class="page-sub">Type digits: 912 = 9.12 · 10520 = 1:05.20 · add + for a +2 · or type DNF</div>
+        </div>
+        <div class="x">
+          <svg id="net" viewBox="0 0 122 92" aria-label="Scrambled cube"></svg>
+          <div id="right"></div>
+          <div id="last5" class="l5" hidden>
+            <small>Last 5 solves · tap to open in Solves</small>
+            <div class="row" id="l5row"></div>
+          </div>
+        </div>
+      </section>
+      <section id="v1" role="tabpanel" hidden>
+        <div class="ph-row">
+          <div>
+            <div class="page-title">Solves</div>
+            <div class="page-sub" id="solveCount">Your session history</div>
+          </div>
+          <div class="row" style="gap:6px"><select id="sesQuick" aria-label="Session"></select><button id="addTime" type="button">+ Add time</button></div>
+        </div>
+        <div class="page-sub">Green = best · Orange = worst</div>
+        <div class="solve-tools">
+          <input id="solveSearch" type="text" placeholder="Search times, scrambles or notes" /><select
+            id="solveFilter"
+            aria-label="Filter solves"
+          >
+            <option value="all">All solves</option>
+            <option value="normal">Normal</option>
+            <option value="plus">+2</option>
+            <option value="dnf">DNF</option>
+            <option value="notes">With notes</option>
+            <option value="smart">Smart cube</option>
+          </select>
+        </div>
+        <div id="empty">No solves yet. Time one on the Timer tab.</div>
+        <div id="noMatches" hidden>No solves match this filter.</div>
+        <ol id="list"></ol>
+      </section>
+      <section id="v2" role="tabpanel" hidden>
+        <div class="ph-row">
+          <div>
+            <div class="page-title">Statistics</div>
+            <div class="page-sub">Performance in the selected session</div>
+          </div>
+          <div class="seg st-sec-seg" id="stSecSeg" role="group" aria-label="Stats sector">
+            <button type="button" data-v="all" class="on">All</button><button type="button" data-v="cfop">CFOP</button><button type="button" data-v="bld">3BLD</button>
+          </div>
+        </div>
+        <div id="statsCards" class="stats-cards"></div>
+        <div class="sc">
+          <div class="stats-chart-card">
+            <div class="stats-chart-head"><strong>Progress</strong><span id="graphRange">Last 50 solves</span></div>
+            <div class="stats-legend">
+              <span><i class="legend-single"></i>Singles</span><span><i class="legend-ao5"></i>Ao5</span
+              ><span><i class="legend-dnf"></i>DNF</span><span id="legGoal" hidden><i class="legend-goal"></i>Goal</span>
+            </div>
+            <svg id="graph" viewBox="0 0 360 220" role="img" aria-label="Solve time and rolling average graph"></svg>
+            <div id="gtip"></div>
+            <div class="chart-foot">Lower is faster · Each point represents one solve</div>
+          </div>
+          <div class="stats-chart-card">
+            <div class="stats-chart-head"><strong>Distribution</strong><span id="distNote"></span></div>
+            <svg id="dist" viewBox="0 0 360 170" role="img" aria-label="Distribution of solve times"></svg>
+          </div>
+        </div>
+
+        <div class="st-sector st-sec-cfop" id="cfopSector">
+          <div class="st-sector-hd"><span class="sc-pill sc-st-cfop">CFOP</span><strong>CFOP Statistics</strong><small id="cfopSecSub"></small></div>
+          <div class="sc">
+            <div class="stats-table-wrap coach-card" id="cfopCoach" hidden><div class="stats-table-title">CFOP Coaching Insights</div><div id="cfopCoachBody" class="coach-list"></div></div>
+            <div class="stats-table-wrap" id="cfopCard">
+              <div class="stats-table-title" id="cfopTitle">CFOP phase &amp; LL analytics</div>
+              <div id="cfopBody"></div>
+            </div>
+            <div class="stats-table-wrap" id="scStatsCard" hidden>
+              <div class="stats-table-title" id="scStatsTitle">Smart-Cube TPS &amp; pauses</div>
+              <div class="sc-kpis" id="scKpis"></div>
+              <svg id="scChart" viewBox="0 0 360 155" role="img" aria-label="Smart-cube TPS and pause telemetry chart"></svg>
+              <div class="graph-tip" id="scTip">Tap or drag on the chart to inspect a smart-cube solve</div>
+              <div id="scBars" class="sc-bars"></div>
+            </div>
+            <div class="stats-table-wrap" id="phCard" hidden>
+              <div class="stats-table-title" id="phTitle">Phase breakdown</div>
+              <table id="phTable"></table>
+            </div>
+          </div>
+        </div>
+
+        <div class="st-sector st-sec-bld" id="bldSector">
+          <div class="st-sector-hd"><span class="sc-pill sc-st-3bld">3BLD</span><strong>3BLD Statistics</strong><small id="bldSecSub"></small></div>
+          <div class="sc">
+            <div class="stats-table-wrap coach-card" id="bldCoach" hidden><div class="stats-table-title">3BLD Coaching Insights</div><div id="bldCoachBody" class="coach-list"></div></div>
+            <div class="stats-table-wrap" id="bldCard">
+              <div class="stats-table-title" id="bldTitle">3BLD memo &amp; execution</div>
+              <div id="bldBody"></div>
+            </div>
+            <div class="stats-table-wrap" id="accCard" hidden>
+              <div class="stats-table-title" id="accTitle">Consistency &amp; rolling accuracy</div>
+              <div class="sc-kpis" id="accKpis"></div>
+              <svg id="accChart" viewBox="0 0 360 118" role="img" aria-label="Rolling accuracy percentage chart"></svg>
+            </div>
+            <div class="stats-table-wrap" id="dnfCard" hidden>
+              <div class="stats-table-title" id="dnfTitle">DNF forensics breakdown</div>
+              <div id="dnfBody"></div>
+            </div>
+            <div class="stats-table-wrap" id="weakCard" hidden>
+              <div class="weak-hd">
+                <div class="stats-table-title" id="weakTitle" style="margin:0">Weakest targets &amp; pairs</div>
+                <button type="button" id="drillWeakBtn">Drill my weakest 5</button>
+              </div>
+              <div id="weakBody"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sc">
+          <div class="stats-table-wrap" id="fatCard" hidden>
+            <div class="stats-table-title" id="fatTitle">Session fatigue curve</div>
+            <div id="fatBody"></div>
+          </div>
+          <div class="stats-table-wrap">
+            <div class="stats-table-title">Session breakdown</div>
+            <table id="stats"></table>
+          </div>
+        </div>
+      </section>
+      <section id="v3" role="tabpanel" hidden>
+        <div class="st-top">
+          <div class="settings-title">Settings</div>
+          <span class="st-pill" id="svp" role="status">Auto-saved</span>
+        </div>
+        <div class="sc">
+          <details class="st-sec" open>
+            <summary>
+              <span class="st-n">1</span><span class="st-t"><b>Scramble</b><small>Type and length</small></span>
+            </summary>
+            <div class="st-body">
+              <div class="st-f">
+                Type
+                <div class="seg" id="st">
+                  <button type="button" data-v="all">Full</button><button type="button" data-v="e">Edges only</button
+                  ><button type="button" data-v="c">Corners only</button>
+                </div>
+              </div>
+              <label class="st-f"
+                >Length<select id="len">
+                  <option value="0">Auto (random state)</option>
+                  <option value="10">10 random moves</option>
+                  <option value="15">15 random moves</option>
+                  <option value="20">20 random moves</option>
+                  <option value="25">25 random moves</option>
+                  <option value="30">30 random moves</option>
+                  <option value="40">40 random moves</option></select
+                ><small>Edges only and corners only always use Auto.</small></label
+              >
+              <div class="flt-tbox">
+                <label class="st-sw"><span><strong>3BLD scramble filter</strong><small>Constrain random-state scrambles (uses Solver orientation, buffers &amp; lettering).</small></span><input type="checkbox" id="tFltOn" /></label>
+                <div class="flt-presets" id="tFltPresets" aria-label="One-tap 3BLD training presets"></div>
+                <div class="flt-tgrid" id="tFltFields">
+                  <label class="st-f">Parity<select id="tFltPar"><option value="any">Any</option><option value="yes">Parity only</option><option value="no">No parity</option></select></label>
+                  <label class="st-f">Twisted corners<select id="tFltTw"><option value="any">Any</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="1+">1+</option><option value="2+">2+</option></select></label>
+                  <label class="st-f">Flipped edges<select id="tFltFl"><option value="any">Any</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="1+">1+</option><option value="2+">2+</option></select></label>
+                  <label class="st-f">Edge breaks<select id="tFltEb"><option value="any">Any</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="1+">1+</option><option value="2+">2+</option><option value="3+">3+</option></select></label>
+                  <label class="st-f">Corner breaks<select id="tFltCb"><option value="any">Any</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="1+">1+</option><option value="2+">2+</option></select></label>
+                  <label class="st-f">Inject scope<select id="tFltScp"><option value="any">Any</option><option value="e">Edges</option><option value="c">Corners</option></select></label>
+                  <label class="st-f">Min targets<input type="text" id="tFltMin" inputmode="numeric" placeholder="e.g. 14" maxlength="2" /></label>
+                  <label class="st-f">Max targets<input type="text" id="tFltMax" inputmode="numeric" placeholder="e.g. 20" maxlength="2" /></label>
+                  <label class="st-f" style="grid-column:1/-1">Require letters / pairs<input type="text" id="tFltInj" placeholder="e.g. AB, CD or J" autocapitalize="characters" autocomplete="off" spellcheck="false" /><small>Space or comma separated. 2 letters = exact pair.</small></label>
+                </div>
+                <button type="button" id="tFltReset">Reset filter</button>
+              </div>
+            </div>
+          </details>
+          <details class="st-sec">
+            <summary>
+              <span class="st-n">2</span><span class="st-t"><b>Timing</b><small>How a solve starts and runs</small></span>
+            </summary>
+            <div class="st-body">
+              <div class="st-f">
+                Input mode
+                <div class="seg" id="mode">
+                  <button type="button" data-v="timer">Timer</button><button type="button" data-v="type">Typing</button>
+                </div>
+                <small>Typing: type digits and press Enter. 912 = 9.12, 10520 = 1:05.20. It is saved with the scramble shown.</small>
+              </div>
+              <label class="st-sw"
+                ><span><strong>Hold to start</strong><small>Hold until the time turns green.</small></span
+                ><input type="checkbox" id="hold"
+              /></label>
+              <div class="st-f">
+                Hold length
+                <div class="seg" id="delay">
+                  <button type="button" data-v="300">0.3 s</button><button type="button" data-v="500">0.5 s</button
+                  ><button type="button" data-v="1000">1 s</button>
+                </div>
+              </div>
+              <label class="st-sw"
+                ><span><strong>15-second inspection</strong><small>Competition-style, with +2 and DNF.</small></span
+                ><input type="checkbox" id="insp"
+              /></label>
+              <div class="st-f">
+                Inspection calls
+                <div class="seg" id="call">
+                  <button type="button" data-v="off">Off</button><button type="button" data-v="beep">Beep</button
+                  ><button type="button" data-v="say">Voice</button>
+                </div>
+                <small>At 8 and 12 seconds of inspection. Voice says “8 seconds” and “12 seconds”.</small>
+              </div>
+              <label class="st-sw"
+                ><span><strong>Hide time while solving</strong><small>Shows the time when you stop.</small></span
+                ><input type="checkbox" id="hide"
+              /></label>
+              <label class="st-sw"
+                ><span><strong>Keep screen awake</strong><small>On the Timer tab, so it doesn’t dim between solves.</small></span
+                ><input type="checkbox" id="wake"
+              /></label>
+              <label class="st-sw"
+                ><span
+                  ><strong>Vibrate when ready</strong><small>A short buzz when the time turns green (phones that support it).</small></span
+                ><input type="checkbox" id="vib"
+              /></label>
+              <div class="st-f">
+                Splits (BLD &amp; CFOP)
+                <div class="seg seg-wrap" id="split">
+                  <button type="button" data-v="0">Off</button><button type="button" data-v="bld2">BLD 2</button
+                  ><button type="button" data-v="bld4">BLD 4</button><button type="button" data-v="2">CFOP 2</button
+                  ><button type="button" data-v="3">CFOP 3</button><button type="button" data-v="4">CFOP 4</button>
+                </div>
+                <small
+                  >Tap during a solve to mark each phase; the last tap stops the timer. BLD 2 = Memo, Exec · BLD 4 = Corner Memo, Edge Memo, Edges, Corners · CFOP 2/3/4 = F2L/OLL/PLL.</small
+                >
+              </div>
+            </div>
+          </details>
+          <details class="st-sec">
+            <summary>
+              <span class="st-n">3</span><span class="st-t"><b>Session</b><small>Separate lists of solves</small></span>
+            </summary>
+            <div class="st-body">
+              <div class="settings-session">
+                <select id="ses" aria-label="Session"></select>
+                <div class="settings-session-actions">
+                  <button id="renameSession">Rename</button><button id="deleteSession" class="danger-soft">Delete session</button>
+                </div>
+                <div class="settings-create">
+                  <input type="text" id="sn" placeholder="New session name" maxlength="30" /><button id="add">Add session</button>
+                </div>
+                <div class="settings-message" id="sm" role="status"></div>
+              </div>
+            </div>
+          </details>
+        </div>
+        <div class="sc">
+          <details class="st-sec">
+            <summary>
+              <span class="st-n">4</span><span class="st-t"><b>Appearance</b><small>Theme, sizes and what shows</small></span>
+            </summary>
+            <div class="st-body">
+              <div class="st-f">
+                Theme
+                <div class="seg" id="th">
+                  <button type="button" data-v="dark">Dark</button><button type="button" data-v="oled">OLED</button><button type="button" data-v="light">Light</button>
+                </div>
+              </div>
+              <div class="st-f">
+                Accent color
+                <div class="acc-swatches" id="accCol" role="group" aria-label="Accent color">
+                  <button type="button" data-v="mint" title="Mint" style="--sw:#5df0b4">Mint</button>
+                  <button type="button" data-v="cyan" title="Cyan" style="--sw:#38bdf8">Cyan</button>
+                  <button type="button" data-v="amber" title="Amber" style="--sw:#f5c84b">Amber</button>
+                  <button type="button" data-v="coral" title="Coral" style="--sw:#ff737d">Coral</button>
+                  <button type="button" data-v="violet" title="Violet" style="--sw:#a78bfa">Violet</button>
+                </div>
+              </div>
+              <label class="st-f">Time size<input type="range" id="ts" min="0.7" max="1.15" step="0.05" /></label>
+              <label class="st-f">Scramble size<input type="range" id="ss" min="14" max="28" step="1" /></label>
+              <label class="st-sw"
+                ><span><strong>Scramble preview</strong><small>Unfolded cube under the timer.</small></span
+                ><input type="checkbox" id="cube"
+              /></label>
+              <label class="st-sw"
+                ><span><strong>Averages on timer</strong><small>Ao5 and Ao12 under the preview.</small></span
+                ><input type="checkbox" id="avgs"
+              /></label>
+            </div>
+          </details>
+          <details class="st-sec">
+            <summary>
+              <span class="st-n">5</span><span class="st-t"><b>Goal</b><small>Target time shown on the charts</small></span>
+            </summary>
+            <div class="st-body">
+              <label class="st-f"
+                >Goal time<input type="text" id="goal" placeholder="e.g. 15 or 14.5 (blank = none)" autocomplete="off" /><small
+                  >Drawn as a line on the Stats graph and distribution.</small
+                ></label
+              >
+              <div class="settings-message" id="goalMsg"></div>
+            </div>
+          </details>
+          <details class="st-sec">
+            <summary>
+              <span class="st-n">6</span><span class="st-t"><b>Data and backup</b><small id="bkSum">Copy, export and restore</small></span>
+            </summary>
+            <div class="st-body">
+              <div class="settings-message" id="bkNote"></div>
+              <div class="row settings-actions"><button id="copy">Copy all times</button><button id="exportCsv">Export CSV</button></div>
+              <textarea id="bk" rows="4" placeholder="Backup text appears here. Paste a backup here to restore it."></textarea>
+              <div class="row settings-actions"><button id="back">Copy backup</button><button id="dlBack" type="button">Download .json</button><button id="rest">Restore</button></div>
+              <div class="row settings-actions">
+                <button id="impBtn" type="button" style="grid-column: 1/-1">Import file (backup or CSV)</button
+                ><input type="file" id="imp" accept=".json,.csv,.txt,text/csv,application/json,text/plain" hidden />
+              </div>
+              <div id="bm" class="settings-message"></div>
+              <div id="dmgBox" class="dmg-box" hidden>
+                <div class="dmg-hd"><strong>Recover damaged save</strong><small id="dmgCount"></small></div>
+                <div id="dmgList" class="dmg-list"></div>
+                <textarea id="dmgView" rows="3" readonly hidden></textarea>
+                <div id="dmgMsg" class="settings-message"></div>
+              </div>
+            </div>
+          </details>
+          <details class="st-sec" id="scSec">
+            <summary>
+              <span class="st-n">7</span><span class="st-t"><b>Smart cube (Bluetooth)</b><small id="scSum">Disconnected</small></span>
+            </summary>
+            <div class="st-body">
+              <div class="settings-message" id="scStatus" role="status" aria-live="polite">Not connected. Connect a Bluetooth 3x3 cube or use Mock Mode to test telemetry offline.</div>
+              <label class="st-f">Protocol<select id="scProto"><option value="auto">Auto (QiYi / GoCube)</option><option value="qiyi">QiYi (QY-QYSC / Tornado V4-i)</option><option value="gocube">GoCube</option></select></label>
+              <label class="st-f" id="scMacWrap">QiYi MAC address<input type="text" id="scMac" value="CC:A3:00:00:0C:41" placeholder="CC:A3:00:00:0C:41" autocomplete="off" spellcheck="false" /><small>Used for the QiYi AES-128 handshake (QY-QYSC / XMD-TornadoV4-i).</small></label>
+              <div class="row settings-actions">
+                <button type="button" id="scConnBtn">Connect Bluetooth</button>
+                <button type="button" id="scMockBtn">Mock Smart Cube</button>
+              </div>
+              <div class="row settings-actions">
+                <button type="button" id="scCalBtn" disabled>Reset to Solved</button>
+                <button type="button" id="scSimScrBtn">Simulate Scramble</button>
+              </div>
+              <div class="row settings-actions">
+                <button type="button" id="scSimBtn">Simulate 3BLD solve</button>
+                <button type="button" id="scSimCfopBtn">Simulate CFOP solve</button>
+              </div>
+              <label class="st-sw"><input type="checkbox" id="scAutoStart" /><span><b>Auto-start on first turn</b><small>Starts timing on your first turn once the cube matches the scramble.</small></span></label>
+              <label class="st-sw"><input type="checkbox" id="scFreeStart" /><span><b>Free-scramble auto-start</b><small>Hand-scramble freely, pause 1.5 s to arm, then turn to start and solve.</small></span></label>
+              <label class="st-f">Pause threshold<select id="scPause"><option value="400">400 ms</option><option value="600">600 ms</option><option value="700" selected>700 ms</option><option value="900">900 ms</option><option value="1200">1200 ms</option></select><small>Gaps longer than this between moves are flagged as pauses.</small></label>
+            </div>
+          </details>
+        </div>
+        <div><button id="reset">Reset all settings</button></div>
+      </section>
+    </div>
+    <dialog id="rdlg">
+      <h2>Rename session</h2>
+      <input type="text" id="rn" maxlength="30" aria-label="Session name" />
+      <div class="settings-message" id="rm" role="status"></div>
+      <div class="row"><button id="rsave">Save</button><button id="rcancel">Cancel</button></div>
+    </dialog>
+    <dialog id="mdlg">
+      <h2>Add a time</h2>
+      <input type="text" id="mt" enterkeyhint="done" placeholder="12.34" aria-label="Time" autocomplete="off" />
+      <div class="settings-message">Examples: 12.34 · 1:05.20 · 14.20+ (a +2) · DNF</div>
+      <textarea id="ms" rows="2" placeholder="Scramble (defaults to the one on the timer)"></textarea>
+      <div class="settings-message" id="mm" role="status"></div>
+      <div class="row"><button id="msave">Add</button><button id="mcancel">Cancel</button></div>
+    </dialog>
+    <dialog id="dlg">
+      <div class="dlg-hd"><h2 id="dt"></h2><button type="button" id="dlgX" class="dlg-x" aria-label="Close" title="Close">×</button></div>
+      <div id="dm" class="settings-message"></div>
+      <div class="scrbox">
+        <div id="ds"></div>
+        <button id="cs" type="button" aria-label="Copy scramble" title="Copy scramble">Copy</button>
+      </div>
+      <div id="dsp"></div>
+      <textarea id="note" rows="2" placeholder="Add a comment"></textarea>
+      <div id="scTel" class="sc-tel" hidden></div>
+      <div id="dnfSum" class="dnf-sum" hidden></div>
+      <div class="row dlg-acts">
+        <button id="d2">+2</button><button id="dd">DNF</button><button id="dnfBtn" hidden>Analyze DNF</button><button id="del">Delete</button><button id="close">Done</button>
+      </div>
+    </dialog>
+    <dialog id="dnfdlg">
+      <h2>Analyze DNF</h2>
+      <div class="settings-message" id="dnfMeta"></div>
+      <div class="dnf-sec">
+        <b>Root-cause tags</b>
+        <div class="dnf-tags" id="dnfTags"></div>
+      </div>
+      <div class="dnf-sec">
+        <b>Visual state diff (tap pieces from solved)</b>
+        <div class="seg dnf-mode" id="dnfMode" role="group" aria-label="Diff edit mode">
+          <button type="button" data-m="flip" class="on">Flip edge</button><button type="button" data-m="twist">Twist corner</button><button type="button" data-m="swap">Swap / Cycle</button>
+        </div>
+        <div class="dnf-pieces" id="dnfPieces"></div>
+        <div class="dnf-mvrow">
+          <input type="text" id="dnfMoves" placeholder="Or paste leftover moves (e.g. T-perm / 2-flip)" autocomplete="off" />
+          <button type="button" id="dnfEval">Diff</button>
+          <button type="button" id="dnfClear">Reset</button>
+        </div>
+      </div>
+      <div class="dnf-preview" id="dnfPreview"></div>
+      <textarea id="dnfNote" rows="2" placeholder="Forensics note (optional)"></textarea>
+      <div class="row">
+        <button type="button" id="dnfSave">Save analysis</button><button type="button" id="dnfCancel">Cancel</button>
+      </div>
+    </dialog>
+    <script type="module" src="./timer-main.js"></script>
+  </body>
+</html>
